@@ -18,6 +18,7 @@ Documentación de arquitectura, estructura del proyecto, componentes internos y 
 - [Control de Visibilidad por Rol, Cargo y Obra](#control-de-visibilidad-por-rol-cargo-y-obra)
 - [Manejo de Archivos PDF](#manejo-de-archivos-pdf)
 - [Paginación](#paginación)
+- [Usabilidad: Ley de Fitts](#usabilidad-ley-de-fitts)
 - [Logging](#logging)
 - [Decisiones de Diseño y Deuda Técnica Conocida](#decisiones-de-diseño-y-deuda-técnica-conocida)
 
@@ -325,6 +326,58 @@ Principio aplicado: **un usuario solo actúa sobre lo que puede ver o modificar 
 ## Paginación
 
 `paginate_query()` (`infrastructure/utils/pagination_utils.py`) se usa en todos los routers de listado. Si el cliente no envía `limit`/`offset` (caso del frontend, que no pagina) se retornan **todos** los registros con orden determinista (clave primaria, salvo que la consulta ya defina un orden), hasta el tope de seguridad `LISTADO_MAX_REGISTROS` (10 000 por defecto); si se alcanza, se registra una advertencia. Antes se truncaba silenciosamente a 200 filas sin `ORDER BY`. Con paginación explícita, `limit` se recorta a `max_limit` (200, o 500 en histórico); valores negativos responden `422`. El total de registros (`total_count`) se calcula internamente para fines de logging, pero **no se expone actualmente en el cuerpo de la respuesta al cliente** (no hay metadatos de `total`/`has_next` en el JSON).
+
+---
+
+## Usabilidad: Ley de Fitts
+
+La **Ley de Fitts** dice que el tiempo para alcanzar un objetivo con el puntero crece con la distancia y disminuye con el tamaño del objetivo. En la interfaz se aplica con cuatro reglas:
+
+1. Los controles de uso frecuente son grandes.
+2. Las acciones relacionadas están cerca.
+3. Las acciones destructivas quedan separadas de las seguras.
+4. En pantallas táctiles nada baja de 44 px (WCAG 2.5.5).
+
+### Tamaños mínimos de objetivo
+
+| Control | Mouse | Táctil (`pointer: coarse`) | Definido en |
+|---|---|---|---|
+| Botón estándar (`.ui-btn`) | 40 px | 44 px | `styles/components.css` |
+| Botón compacto (`.ui-btn-sm`) | 32 px | 44 px | `styles/components.css` |
+| Botón grande (`.ui-btn-lg`) / login (`AUTH_BUTTON`) | 46 / 48 px | ≥ 46 px | `components.css`, `AuthLayout.tsx` |
+| Botón de icono (`.ui-icon-btn`) | 32 px | 44 px | `styles/components.css` |
+| Variantes `.ui-icon-btn-md` / `.ui-icon-btn-lg` | 36 / 40 px | 44 px | `styles/components.css` |
+| Botón "Salir" (`.ui-btn-nav`) | 36 px | 44 px | `styles/components.css` |
+| Checkbox de tabla (`.checkbox` dentro de `.cell-hit`) | zona de 40 px (casilla de 18 px) | zona de 44 px (casilla de 20 px) | `styles/components.css` |
+| Filtros Año/Mes/F. Pago (`.filter-select`) | 36 px | 44 px | `styles/components.css` |
+| Ayuda "?" (`.manual-help-btn`) | 28 px | 44 px | `styles/manual.css` |
+| Paginación (Primera/Anterior/Siguiente/Última) | 40 px | 44 px | `components/ui/Pagination.tsx` |
+| Ítems del menú lateral | 40 px de alto, desde el borde izquierdo de la pantalla | igual | `DashboardLayout.tsx` |
+| "Salir" (zona de clic) | todo el alto de la barra (64 px) hasta el borde derecho | igual | `DashboardLayout.tsx` |
+
+### Reglas para código nuevo
+
+- **No forzar tamaños con `!w-*`, `!h-*` ni `!min-h-*` de Tailwind** en `.ui-icon-btn` o `.ui-btn`: al ser `!important`, anulan la regla táctil de 44 px. Usa las variantes `.ui-icon-btn-md`, `.ui-icon-btn-lg` o `.ui-btn-nav`. Si hace falta un tamaño nuevo, defínelo en `components.css` **antes** del bloque `@media (pointer: coarse)` y agrégalo a ese bloque.
+- **Checkboxes de selección en tablas**: envuélvelos en `<label className="cell-hit">` con la clase `.checkbox` en el `input`. En Aprobaciones y Finanzas, `RowBox` y `SelectAllBox` (`features/aprobaciones/WorkflowTable.tsx`) ya lo hacen. No uses `h-4 w-4` en el `input`, porque pisa el tamaño de `.checkbox`.
+- **Zonas de clic de carga de archivos o etiquetas**: el `<label>` debe tener al menos 44 px de alto (ver "Cargar" en `AprobacionRow.tsx`).
+- **Acciones destructivas**: en `RowActions`, Eliminar va separado de Aprobar/Devolver por un margen y un divisor (`ml-2 pl-2 border-l`). Así un desvío del puntero no cae en la acción destructiva. Además se sigue exigiendo confirmación.
+- **Modales**: el botón principal va a la derecha del pie y recibe el foco al abrir (`DialogProvider`). En ≤ 480 px los botones se apilan a ancho completo. Se cierran con Esc o con clic en el fondo.
+- **Acciones por fila en las primeras columnas**: las tablas anchas tienen scroll horizontal, así que Aprobar, Devolver, Eliminar y Ver detalle se ubican junto al ID, sin desplazamiento.
+
+- **Paginación con saltos a los extremos**: además de Anterior/Siguiente hay Primera y Última. En pantallas menores a 768 px se muestran solo con ícono y conservan su `aria-label`. Antes, llegar a una página lejana exigía un clic por página.
+- **Bordes de pantalla**: un objetivo pegado a un borde es más fácil de alcanzar porque el cursor no puede pasarse de largo.
+  - Los ítems del menú lateral empiezan en el borde izquierdo: el `<nav>` no tiene padding izquierdo y la sangría del texto se conserva con `pl-6` en cada ítem.
+  - El `<button data-testid="logout">` ocupa todo el alto de la barra superior y llega al borde derecho, así la esquina superior derecha activa "Salir". El aspecto visual es el mismo botón compacto, dibujado con un `<span>` interior.
+  - Limitación: con barras de desplazamiento clásicas (Windows), el scrollbar ocupa el borde derecho y la esquina deja de ser exacta.
+
+### Accesibilidad por teclado de la carga de archivos
+
+Los selectores de PDF son un `<label class="file-trigger">` con el `<input type="file">` **dentro** y con la clase `sr-only`, no `display:none` ni `hidden`. Así el input entra en el orden de tabulación, se activa con Enter o Espacio, y `.file-trigger:has(input:focus-visible)` dibuja el anillo de foco en la etiqueta visible. El clic y el arrastrar y soltar funcionan igual que antes. Se aplica en:
+- "Cargar" de la fila de Aprobación Nivel 2 (`AprobacionRow.tsx`).
+- "Seleccionar PDF" de Nueva Solicitud (`FolioRowsEditor.tsx`).
+- "Subir PDF" de Editar Solicitud (`FolioSlotsEditor.tsx`).
+
+Para un selector de archivo nuevo, usa el mismo patrón. Nunca ocultes el input con `display:none`.
 
 ---
 

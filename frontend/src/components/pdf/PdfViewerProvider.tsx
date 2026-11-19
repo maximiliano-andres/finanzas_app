@@ -90,7 +90,7 @@ export function PdfViewerProvider({ children }: { children: ReactNode }) {
                 <button type="button" onClick={download} disabled={!state.url} className="ui-btn ui-btn-secondary ui-btn-sm" title="Descargar" aria-label="Descargar">
                   <i className="fas fa-download" aria-hidden="true" /><span className="hidden sm:inline">Descargar</span>
                 </button>
-                <button type="button" onClick={close} className="ui-icon-btn !w-9 !h-9" title="Cerrar" aria-label="Cerrar visor">
+                <button type="button" onClick={close} className="ui-icon-btn ui-icon-btn-md" title="Cerrar" aria-label="Cerrar visor">
                   <i className="fas fa-times" aria-hidden="true" />
                 </button>
               </div>

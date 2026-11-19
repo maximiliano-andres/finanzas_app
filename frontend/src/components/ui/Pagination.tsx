@@ -7,7 +7,8 @@ export function paginate<T>(rows: T[], page: number, pageSize = PAGE_SIZE) {
   return { pageRows: rows.slice((current - 1) * pageSize, current * pageSize), totalPages, current };
 }
 
-const BTN = 'ui-btn ui-btn-secondary ui-btn-sm';
+// Ley de Fitts: botones de tamaño estándar (40px; 44px táctil) en lugar de ui-btn-sm (32px).
+const BTN = 'ui-btn ui-btn-secondary';
 
 export function Pagination({ page, totalPages, total, onChange, id }: { page: number; totalPages: number; total: number; onChange: (p: number) => void; id?: string }) {
   if (totalPages <= 1) {
@@ -19,6 +20,10 @@ export function Pagination({ page, totalPages, total, onChange, id }: { page: nu
   }
   return (
     <nav id={id} aria-label="Paginación" className="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+      {/* Ley de Fitts: saltos directos a los extremos (antes una página lejana exigía N clics en Anterior/Siguiente). */}
+      <button type="button" className={BTN} disabled={page <= 1} onClick={() => onChange(1)} aria-label="Primera página" title="Primera página">
+        <i className="fas fa-angles-left text-[0.6875rem]" aria-hidden="true" /><span className="hidden md:inline">Primera</span>
+      </button>
       <button type="button" className={BTN} disabled={page <= 1} onClick={() => onChange(page - 1)}>
         <i className="fas fa-chevron-left text-[0.6875rem]" aria-hidden="true" /> Anterior
       </button>
@@ -27,6 +32,9 @@ export function Pagination({ page, totalPages, total, onChange, id }: { page: nu
       </span>
       <button type="button" className={BTN} disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
         Siguiente <i className="fas fa-chevron-right text-[0.6875rem]" aria-hidden="true" />
+      </button>
+      <button type="button" className={BTN} disabled={page >= totalPages} onClick={() => onChange(totalPages)} aria-label="Última página" title="Última página">
+        <span className="hidden md:inline">Última</span><i className="fas fa-angles-right text-[0.6875rem]" aria-hidden="true" />
       </button>
     </nav>
   );

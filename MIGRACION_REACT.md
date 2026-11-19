@@ -194,6 +194,18 @@ Se verificó automáticamente en **7 resoluciones** (320, 430, 768, 1366, 1920, 
 2. El botón del menú móvil (`z-index: 90` en el CSS legacy) quedaba **encima** de todos los modales. Los modales ahora se montan en un portal con `z-[1000]`. Este defecto también existía en el legacy.
 3. La navegación móvil re-abría el menú (bug del legacy); ahora lo cierra.
 
+**Revisión de Ley de Fitts (tamaño y distancia de los objetivos):**
+- Los checkboxes de las tablas (~13 px) ahora tienen una zona de clic de 40 px (44 px táctil).
+- Se quitaron los `!w-7`, `!h-7` y `!min-h` que anulaban la regla táctil de 44 px en los botones de PDF, el cierre de notificaciones y "Salir".
+- El "?" de ayuda sube a 44 px en pantallas táctiles.
+- Los filtros pasan a 36 px y la paginación a 40 px.
+- Eliminar queda separado de Aprobar/Devolver en cada fila.
+- La paginación incluye Primera/Última.
+- El menú lateral llega al borde izquierdo y la zona de clic de "Salir" llega a la esquina superior derecha.
+- Los selectores de PDF ("Cargar", "Seleccionar PDF", "Subir PDF") ahora se pueden usar con teclado.
+
+El detalle y las reglas para código nuevo están en `DOC_TECHNICAL_DOCUMENTATION.md` → *Usabilidad: Ley de Fitts*.
+
 ---
 
 ## 10. Estrategia de pruebas

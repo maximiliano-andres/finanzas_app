@@ -96,7 +96,7 @@ export function PasswordInput({ id, value, onChange, placeholder = '••••
         value={value} onChange={(e) => onChange(e.target.value)} className={`${AUTH_INPUT} !pr-12`} />
       <button type="button" id={`toggle_${id}`} aria-label={show ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={show}
         onClick={() => setShow((s) => !s)}
-        className="absolute inset-y-0 right-1 my-auto ui-icon-btn !w-10 !h-10 text-slate-400 hover:text-slate-700">
+        className="absolute inset-y-0 right-1 my-auto ui-icon-btn ui-icon-btn-lg text-slate-400 hover:text-slate-700">
         <i className={`fas ${show ? 'fa-eye-slash' : 'fa-eye'} text-sm`} aria-hidden="true" />
       </button>
     </div>

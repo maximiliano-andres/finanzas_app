@@ -279,16 +279,75 @@
   cursor: not-allowed;
 }
 
+/* Variantes de tamaño del botón de icono (Ley de Fitts). Reemplazan los `!w-* !h-*` de Tailwind, que por ser
+   !important anulaban la regla táctil de abajo y dejaban objetivos de 28–36px en tablets/móviles. */
+.ui-icon-btn-md {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.ui-icon-btn-lg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+/* Botón compacto de barra superior (Salir): 36px con mouse, 44px táctil. */
+.ui-btn-nav {
+  min-height: 2.25rem;
+}
+
+/* Checkbox de selección en tablas (Ley de Fitts): el nativo mide ~13px. Se agranda el control y se envuelve en
+   una zona de clic (.cell-hit) de 40px que cubre casi toda la celda. */
+.checkbox {
+  width: 1.125rem;
+  height: 1.125rem;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.cell-hit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+.cell-hit:hover {
+  background-color: var(--bg-hover);
+}
+
+/* Disparador de archivo (<label class="file-trigger"> con un <input type="file" class="sr-only"> dentro):
+   el input queda en el orden de tabulación (antes display:none → inalcanzable con teclado) y el foco se
+   muestra en la etiqueta visible. Enter/Espacio abren el selector de archivos. */
+.file-trigger {
+  position: relative;
+}
+.file-trigger:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 /* Pantallas táctiles: área mínima de toque ~44px (WCAG 2.5.5) en controles compactos.
    Se aplica por tipo de puntero, no por ancho: un notebook con mouse mantiene la densidad. */
 @media (pointer: coarse) {
   .ui-icon-btn,
+  .ui-icon-btn-md,
+  .ui-icon-btn-lg,
   .table-header-toggle {
     width: 2.75rem;
     height: 2.75rem;
   }
-  .ui-btn-sm {
+  .ui-btn-sm,
+  .ui-btn-nav,
+  .cell-hit {
     min-height: 2.75rem;
+  }
+  .cell-hit {
+    min-width: 2.75rem;
+  }
+  .checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
   }
   .filter-select {
     min-height: 2.75rem;
@@ -499,8 +558,9 @@ input[type="radio"] {
 /* Select compacto de las cabeceras de tarjeta (Año / Mes / F. Pago) */
 .filter-select {
   appearance: none;
+  /* Ley de Fitts: filtro de uso frecuente → 36px con mouse (antes 32px); 44px táctil vía (pointer: coarse). */
   min-width: 6.25rem;
-  min-height: 2rem;
+  min-height: 2.25rem;
   padding: 0.25rem 2rem 0.25rem 0.625rem;
   border: 1px solid var(--border-dark);
   border-radius: var(--radius-md);

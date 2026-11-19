@@ -44,7 +44,7 @@ export function RecepcionadoCard({ empresa, rows, onOpen, onModificar }: Props) 
   const chk = (key: keyof EstadoChecks, label: string, value: string) => {
     const id = `filter-recepcionado-estado-${key}-${slug}`;
     return (
-      <label htmlFor={id} className="flex items-center gap-1 cursor-pointer">
+      <label htmlFor={id} className="flex items-center gap-1.5 min-h-[2.25rem] px-2 rounded-md cursor-pointer hover:bg-slate-50 transition-colors">
         <input type="checkbox" id={id} value={value} checked={estados[key]} onChange={(e) => onEstado(key, e.target.checked)}
           className="rounded border-slate-300 text-primary focus:ring-2 focus:ring-primary" />
         <span className="text-xs text-slate-700">{label}</span>

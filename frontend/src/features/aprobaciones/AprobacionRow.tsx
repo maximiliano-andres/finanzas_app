@@ -85,18 +85,20 @@ export function AprobacionRow({ s, level, tipo, cardId, ui, pdf, selected, onTog
         <td className="bg-red-50/30 border-l border-red-100/50 text-center whitespace-nowrap px-4 py-3 border-r border-red-100/50">
           {!s.pdf_registro_autorizacion ? (
             <>
-              <label htmlFor={inputId} className="flex flex-col items-center cursor-pointer group">
+              <label htmlFor={inputId} className="file-trigger inline-flex flex-col items-center justify-center min-w-[3.5rem] min-h-[2.75rem] px-2 rounded-md cursor-pointer group hover:bg-red-50 transition-colors">
                 <div className="flex flex-col items-center text-red-500 opacity-70 group-hover:opacity-100 transition-opacity">
                   <i className="fas fa-file-upload text-base mb-1" aria-hidden="true" />
                   <span className="text-[0.6875rem] font-medium">Cargar</span>
                 </div>
+                {/* sr-only (no display:none): enfocable con Tab y activable con Enter/Espacio. */}
+                <input type="file" id={inputId} accept=".pdf" className="sr-only" disabled={pdf.busy} data-testid={inputId}
+                  aria-label={`Cargar PDF de registro de autorización de la solicitud #${s.id}`}
+                  onChange={(e) => {
+                    const input = e.currentTarget;
+                    const file = input.files?.[0];
+                    if (file) void pdf.registroSingle(s.id, file).finally(() => { input.value = ''; });
+                  }} />
               </label>
-              <input type="file" id={inputId} accept=".pdf" style={{ display: 'none' }} disabled={pdf.busy} data-testid={inputId}
-                onChange={(e) => {
-                  const input = e.currentTarget;
-                  const file = input.files?.[0];
-                  if (file) void pdf.registroSingle(s.id, file).finally(() => { input.value = ''; });
-                }} />
             </>
           ) : (
             <div className="flex flex-col items-center gap-1">

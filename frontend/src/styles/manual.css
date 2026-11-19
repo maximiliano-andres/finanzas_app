@@ -23,6 +23,15 @@
 .manual-help-btn {
   margin-left: 0.5rem;
 }
+/* Ley de Fitts: en pantallas táctiles el "?" (28px) sube al mínimo de 44px. */
+@media (pointer: coarse) {
+  .manual-help-btn,
+  .manual-help-btn-table {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 0.8125rem;
+  }
+}
 .manual-help-btn:hover,
 .manual-help-btn-table:hover {
   background: var(--primary-soft);

@@ -92,10 +92,10 @@ function FolioRowItem({ row, err, onUpdate, onRemove }: {
         <div className="relative">
           {row.files.length === 0 ? (
             <label htmlFor={`${uid}-d`} onDragOver={(e) => { e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)} onDrop={onDrop}
-              className={`pdf-button-label flex items-center justify-center gap-2 px-4 rounded-lg border border-dashed border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50 cursor-pointer transition-colors text-slate-600 font-medium text-sm h-10 ${dragOver ? 'dropzone-active' : ''}`}>
+              className={`pdf-button-label file-trigger flex items-center justify-center gap-2 px-4 rounded-lg border border-dashed border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50 cursor-pointer transition-colors text-slate-600 font-medium text-sm h-10 ${dragOver ? 'dropzone-active' : ''}`}>
               <i className="fas fa-file-pdf text-slate-400" aria-hidden="true" />
               <span>Seleccionar PDF</span>
-              <input id={`${uid}-d`} type="file" name="documentos[]" multiple accept=".pdf" className="documentos-input hidden"
+              <input id={`${uid}-d`} type="file" name="documentos[]" multiple accept=".pdf" className="documentos-input sr-only"
                 onChange={(e) => {
                   // Cambio vs legacy: también se valida el tipo al usar el selector (accept=".pdf" no impide otros archivos).
                   const picked = Array.from(e.target.files ?? []);

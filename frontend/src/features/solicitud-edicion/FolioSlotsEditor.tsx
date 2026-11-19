@@ -110,10 +110,10 @@ function PdfControl({ id, index, pdf, locked, onUpload, onDelete }: {
           <div className="flex items-center justify-center h-10 bg-white border border-dashed border-slate-300 rounded-lg">
             <span className="text-xs text-slate-500">Sin PDF</span>
           </div>
-          <label htmlFor={uid} className={`ui-btn ui-btn-secondary ui-btn-sm w-full ${locked ? 'opacity-50 cursor-wait' : 'cursor-pointer'}`}>
+          <label htmlFor={uid} className={`file-trigger ui-btn ui-btn-secondary ui-btn-sm w-full ${locked ? 'opacity-50 cursor-wait' : 'cursor-pointer'}`}>
             <i className={`fas ${locked ? 'fa-spinner fa-spin' : 'fa-cloud-upload-alt'} text-xs`} aria-hidden="true" />
             <span>Subir PDF</span>
-            <input id={uid} type="file" className="hidden" accept="application/pdf" disabled={locked}
+            <input id={uid} type="file" className="sr-only" accept="application/pdf" disabled={locked}
               onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; onUpload(f); }} />
           </label>
         </div>

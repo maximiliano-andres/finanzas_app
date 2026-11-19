@@ -27,8 +27,10 @@ export function MisSolicitudesTable({ tableId, cardId, tipo, rows, selected, onT
       <thead>
         <tr>
           <th scope="col" className={TH}>
-            <input type="checkbox" id={`selectAll-${cardId}`} aria-label="Seleccionar todas" checked={allChecked}
-              onChange={(e) => onToggleAll(e.target.checked)} className="form-checkbox h-4 w-4 text-primary rounded border-slate-300 focus:ring-primary" />
+            <label className="cell-hit">
+              <input type="checkbox" id={`selectAll-${cardId}`} aria-label="Seleccionar todas" checked={allChecked}
+                onChange={(e) => onToggleAll(e.target.checked)} className="checkbox form-checkbox text-primary rounded border-slate-300 focus:ring-primary" />
+            </label>
           </th>
           <th scope="col" className={`${TH} border-l border-gray-100`}>ID</th>
           <th scope="col" className={`${TH} border-l border-gray-100`}>Estado</th>
@@ -70,9 +72,11 @@ export function MisSolicitudesTable({ tableId, cardId, tipo, rows, selected, onT
           return (
             <tr key={s.id} className="group">
               <td className={C}>
-                <input type="checkbox" value={s.id} data-monto={s.monto} data-status={s.estado} aria-label={`Seleccionar solicitud ${s.id}`}
-                  checked={selected.has(s.id)} onChange={() => onToggle(s.id)}
-                  className={`form-checkbox h-4 w-4 text-primary rounded border-slate-300 focus:ring-primary req-checkbox-${cardId}`} />
+                <label className="cell-hit">
+                  <input type="checkbox" value={s.id} data-monto={s.monto} data-status={s.estado} aria-label={`Seleccionar solicitud ${s.id}`}
+                    checked={selected.has(s.id)} onChange={() => onToggle(s.id)}
+                    className={`checkbox form-checkbox text-primary rounded border-slate-300 focus:ring-primary req-checkbox-${cardId}`} />
+                </label>
               </td>
               <td className={`${C} font-semibold text-slate-900 border-l border-gray-100`}>#{s.id}</td>
               <td className={`${C} border-l border-gray-100`}>

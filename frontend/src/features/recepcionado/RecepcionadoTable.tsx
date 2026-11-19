@@ -40,7 +40,7 @@ function PdfPill({ path, title, tone, showName }: { path: string; title: string;
         {showName && <span className="text-[0.6875rem] font-medium text-slate-700 truncate max-w-[6.25rem] leading-tight" title={full}>{short}</span>}
         <div className={`flex items-center border-l border-gray-100 pl-2 ${showName ? 'gap-2' : ''}`}>
           <button type="button" onClick={ver} title={`Ver PDF: ${full}`} aria-label={`Ver PDF: ${full}`}
-            className="ui-icon-btn !w-7 !h-7">
+            className="ui-icon-btn">
             <i className="fas fa-eye text-sm" aria-hidden="true" />
           </button>
         </div>

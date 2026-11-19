@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <p className="text-[0.8125rem] font-semibold leading-5">{TITLES[t.type]}</p>
               <p className="text-[0.8125rem] text-[var(--text-secondary)] leading-5 whitespace-pre-line break-words">{t.message}</p>
             </div>
-            <button type="button" className="notification-close-btn ui-icon-btn !w-7 !h-7 -mr-1 -mt-0.5" aria-label="Cerrar notificación" onClick={() => remove(t.id)}>
+            <button type="button" className="notification-close-btn ui-icon-btn -mr-1 -mt-0.5" aria-label="Cerrar notificación" onClick={() => remove(t.id)}>
               <i className="fas fa-times text-xs" aria-hidden="true" />
             </button>
           </div>

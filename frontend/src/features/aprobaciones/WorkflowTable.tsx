@@ -96,13 +96,20 @@ export function EmptyState({ icon, text }: { icon: string; text: string }) {
 export function SelectAllBox({ id, ids, selected, onChange, label }: { id: string; ids: number[]; selected: ReadonlySet<number>; onChange: (s: Set<number>) => void; label: string }) {
   const all = ids.length > 0 && ids.every((i) => selected.has(i));
   return (
-    <input type="checkbox" id={id} className="checkbox" aria-label={label} checked={all}
-      onChange={(e) => onChange(e.target.checked ? new Set(ids) : new Set())} />
+    <label className="cell-hit">
+      <input type="checkbox" id={id} className="checkbox" aria-label={label} checked={all}
+        onChange={(e) => onChange(e.target.checked ? new Set(ids) : new Set())} />
+    </label>
   );
 }
 
+/** Ley de Fitts: el <label class="cell-hit"> amplía la zona de clic del checkbox (~13px nativo) a 40px (44px táctil). */
 export function RowBox({ id, selected, onToggle, className, label }: { id: number; selected: ReadonlySet<number>; onToggle: (id: number) => void; className: string; label: string }) {
-  return <input type="checkbox" className={`checkbox ${className}`} value={id} aria-label={label} checked={selected.has(id)} onChange={() => onToggle(id)} />;
+  return (
+    <label className="cell-hit">
+      <input type="checkbox" className={`checkbox ${className}`} value={id} aria-label={label} checked={selected.has(id)} onChange={() => onToggle(id)} />
+    </label>
+  );
 }
 
 export function toggleIn(set: ReadonlySet<number>, id: number): Set<number> {
@@ -122,7 +129,11 @@ interface RowActionsProps {
   deleteIcon?: 'fa-trash-alt' | 'fa-trash';
 }
 
-/** Aprobar ✓ | Devolver ↶ (o Modificar y Reenviar ✎ si modificacion_solicitud) | Eliminar 🗑. */
+/**
+ * Aprobar ✓ | Devolver ↶ (o Modificar y Reenviar ✎ si modificacion_solicitud) | Eliminar 🗑.
+ * Ley de Fitts: Eliminar va separado por un margen y un divisor para que un desvío del puntero desde Aprobar/Devolver
+ * no caiga en la acción destructiva.
+ */
 export function RowActions({ s, onAprobar, onDevolver, onEditar, onEliminar, busy, deleteIcon = 'fa-trash-alt' }: RowActionsProps) {
   return (
     <div className="flex gap-1.5 justify-center">
@@ -142,10 +153,12 @@ export function RowActions({ s, onAprobar, onDevolver, onEditar, onEliminar, bus
         </button>
       )}
       {onEliminar && (
-        <button type="button" onClick={onEliminar} disabled={busy} data-testid={`btn-eliminar-${s.id}`} aria-label="Eliminar" title="Eliminar"
-          className="ui-btn ui-btn-danger-outline ui-btn-sm">
-          <i className={`fas ${deleteIcon}`} aria-hidden="true" />
-        </button>
+        <span className="ml-2 pl-2 border-l border-[var(--border)] flex">
+          <button type="button" onClick={onEliminar} disabled={busy} data-testid={`btn-eliminar-${s.id}`} aria-label="Eliminar" title="Eliminar"
+            className="ui-btn ui-btn-danger-outline ui-btn-sm">
+            <i className={`fas ${deleteIcon}`} aria-hidden="true" />
+          </button>
+        </span>
       )}
     </div>
   );
@@ -212,12 +225,12 @@ export function PdfChip({ path, color, onView, onDelete, deleteTitle, busy }: {
         <span className="text-[0.6875rem] font-medium text-slate-700 truncate max-w-[6.25rem] leading-tight" title={full}>{short}</span>
         <div className="flex items-center border-l border-[var(--border)] pl-2 gap-1">
           <button type="button" onClick={onView} aria-label={`Ver PDF: ${full}`} title={`Ver PDF: ${full}`}
-            className="ui-icon-btn !w-7 !h-7 hover:!text-primary">
+            className="ui-icon-btn hover:!text-primary">
             <i className="fas fa-eye text-sm" aria-hidden="true" />
           </button>
           {onDelete && (
             <button type="button" onClick={onDelete} disabled={busy} aria-label={deleteTitle} title={deleteTitle}
-              className="ui-icon-btn !w-7 !h-7 hover:!text-red-600 hover:!bg-red-50">
+              className="ui-icon-btn hover:!text-red-600 hover:!bg-red-50">
               <i className="fas fa-trash-alt text-[0.6875rem]" aria-hidden="true" />
             </button>
           )}

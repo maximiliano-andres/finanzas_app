@@ -110,10 +110,10 @@ export function DashboardLayout() {
       <nav id="mainNavbar" aria-label="Barra superior"
         className={`fixed top-0 right-0 left-0 ${offset} z-40 h-[var(--nav-height)] bg-white/90 backdrop-blur-md border-b border-[var(--border)] transition-[transform,left] duration-200 ease-out`}
         style={{ transform: navVisibleHidden ? 'translateY(-100%)' : 'translateY(0)' }}>
-        <div className="h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <div className="h-full pl-4 sm:pl-6 lg:pl-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button id="sidebarToggle" type="button" onClick={() => setMobileOpen((o) => !o)} aria-label="Abrir menú" aria-expanded={mobileOpen} aria-controls="sidebar"
-              className="ui-icon-btn lg:hidden !w-10 !h-10 border !border-[var(--border)] text-slate-700">
+              className="ui-icon-btn ui-icon-btn-lg lg:hidden border !border-[var(--border)] text-slate-700">
               <i className="fas fa-bars" aria-hidden="true" />
             </button>
             <BrandLockup size="sm" className="lg:hidden" iconOnly />
@@ -128,7 +128,7 @@ export function DashboardLayout() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="h-full flex items-center gap-2 sm:gap-3 min-w-0">
             <div className="hidden md:flex items-center gap-3 min-w-0 pl-1 pr-3 py-1 rounded-full border border-[var(--border)] bg-white">
               <span className="w-8 h-8 shrink-0 rounded-full bg-primary text-white text-xs font-semibold flex items-center justify-center" aria-hidden="true">
                 {initials(user.primer_nombre, user.primer_apellido)}
@@ -150,12 +150,17 @@ export function DashboardLayout() {
               </span>
               <span id="currentUserNameMobile" title={fullName} className="hidden min-[400px]:inline text-xs font-semibold text-slate-700 truncate max-w-[clamp(6rem,28vw,14rem)]">{fullName}</span>
             </div>
+            {/* Ley de Fitts: la zona de clic de "Salir" ocupa todo el alto de la barra y llega al borde derecho, así la
+                esquina superior derecha (objetivo de tamaño "infinito": el cursor no puede pasarse) activa el botón.
+                El aspecto visual es el mismo botón compacto de siempre. */}
             <button type="button" onClick={() => void logout()} data-testid="logout"
-              className="ui-btn ui-btn-secondary ui-btn-sm !min-h-[2.25rem] hover:!border-red-200 hover:!text-red-700 hover:!bg-red-50"
+              className="group h-full flex items-center pl-1 pr-4 sm:pr-6 lg:pr-8 focus-visible:!outline-offset-[-4px]"
               title="Cerrar sesión">
-              <i className="fas fa-arrow-right-from-bracket" aria-hidden="true" />
-              <span className="hidden sm:inline">Salir</span>
-              <span className="sr-only sm:hidden">Salir</span>
+              <span className="ui-btn ui-btn-secondary ui-btn-sm ui-btn-nav group-hover:!border-red-200 group-hover:!text-red-700 group-hover:!bg-red-50">
+                <i className="fas fa-arrow-right-from-bracket" aria-hidden="true" />
+                <span className="hidden sm:inline">Salir</span>
+                <span className="sr-only sm:hidden">Salir</span>
+              </span>
             </button>
           </div>
         </div>
@@ -175,13 +180,15 @@ export function DashboardLayout() {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4 px-3" aria-labelledby="sidebarTitle">
-          <h3 id="sidebarTitle" className={isCollapsed ? 'sr-only' : 'px-3 mb-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--nav-text)] opacity-70'}>Menú</h3>
+        {/* Ley de Fitts: sin padding izquierdo, los ítems tocan el borde de la pantalla (el cursor no puede pasarse de largo
+            hacia la izquierda). La sangría visual del texto se conserva con pl-6 en cada ítem. */}
+        <nav className={`flex-1 overflow-y-auto overflow-x-hidden py-4 ${isCollapsed ? 'px-0' : 'pr-3'}`} aria-labelledby="sidebarTitle">
+          <h3 id="sidebarTitle" className={isCollapsed ? 'sr-only' : 'pl-6 pr-3 mb-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-[var(--nav-text)] opacity-70'}>Menú</h3>
           <ul className="space-y-0.5">
             {visibleSections.map((s) => (
               <li key={s.key}>
                 <NavLink to={s.path} end={s.path === '/'} id={s.menuId} title={isCollapsed ? s.label : undefined}
-                  className={({ isActive }) => `nav-item group relative flex items-center gap-3 rounded-lg text-sm min-h-[2.5rem] transition-colors duration-150 ${isCollapsed ? 'justify-center px-0' : 'px-3'} ${isActive
+                  className={({ isActive }) => `nav-item group relative flex items-center gap-3 text-sm min-h-[2.5rem] transition-colors duration-150 ${isCollapsed ? 'justify-center px-0' : 'pl-6 pr-3 rounded-r-lg'} ${isActive
                     ? 'active bg-[var(--nav-item-active)] text-white font-semibold before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r before:bg-[#A0B1C2]'
                     : 'text-[var(--nav-text)] hover:bg-[var(--nav-item-hover)] hover:text-white font-medium'}`}>
                   <i className={`fas ${s.icon} w-5 text-center text-[0.9375rem] shrink-0 opacity-90`} aria-hidden="true" />
