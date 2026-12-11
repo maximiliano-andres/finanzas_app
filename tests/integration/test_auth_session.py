@@ -247,7 +247,7 @@ class TestSessionYTokens:
                 "rol_nombre": "Administrador",
                 "mfa_verified": True,
             },
-            None,
+            None,  # type: ignore[arg-type]
             algorithm="none",
         )
         assert (

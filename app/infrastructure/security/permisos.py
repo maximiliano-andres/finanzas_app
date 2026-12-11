@@ -141,7 +141,7 @@ def condicion_propiedad(modelo, user: dict):
         )
     )
     return or_(
-        modelo.usuario_id == int(user.get("sub")),
+        modelo.usuario_id == int(user["sub"]),
         and_(
             modelo.solicitante.in_([completo, normalizado]),
             or_(modelo.usuario_id.is_(None), not_(es_homonimo)),

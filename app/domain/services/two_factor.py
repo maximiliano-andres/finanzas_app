@@ -85,7 +85,7 @@ def verify_totp(secret: str, code: str) -> bool:
     return totp.verify(code)
 
 
-def generate_backup_codes(n: int = None) -> tuple[list[str], str]:
+def generate_backup_codes(n: int | None = None) -> tuple[list[str], str]:
     """
     Genera códigos de respaldo (Backup Codes) de un solo uso para recuperación de cuentas.
 
@@ -199,7 +199,7 @@ def generate_qr_base64(uri: str) -> str:
     """
     qr = qrcode.QRCode(
         version=1,
-        error_correction=qrcode.constants.ERROR_CORRECT_L,
+        error_correction=qrcode.ERROR_CORRECT_L,
         box_size=10,
         border=4,
     )
@@ -209,7 +209,7 @@ def generate_qr_base64(uri: str) -> str:
     img = qr.make_image(fill_color="black", back_color="white")
 
     buffered = BytesIO()
-    img.save(buffered, format="PNG")
+    img.save(buffered, format="PNG")  # type: ignore[call-arg]
     img_str = base64.b64encode(buffered.getvalue()).decode("utf-8")
 
     return f"data:image/png;base64,{img_str}"

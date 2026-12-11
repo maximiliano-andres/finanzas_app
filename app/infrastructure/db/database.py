@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
-from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm import DeclarativeBase
 
 from app.infrastructure.utils.logger_personalizado import setup_logger
 
@@ -35,7 +35,7 @@ DATABASE_URL = os.getenv(
 # Pool config desde env (fallbacks seguros)
 def _env_int(name: str, default: int) -> int:
     try:
-        return int(os.getenv(name, default))
+        return int(os.getenv(name, str(default)))
     except Exception:
         return default
 
@@ -70,7 +70,8 @@ AsyncSessionLocal = async_sessionmaker(
 )
 
 # Base para los modelos
-Base = declarative_base()
+class Base(DeclarativeBase):
+    pass
 
 
 # ======================================

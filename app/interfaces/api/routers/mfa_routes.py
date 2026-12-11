@@ -191,6 +191,11 @@ async def mfa_setup(
     user_id = int(current_user_dict["sub"])
     usuario = await session.get(Usuarios, user_id)
 
+    if not usuario:
+        return error_response(
+            "Usuario no encontrado.", request=request, status_code=404
+        )
+
     logger.info(f"Inicio de configuración MFA para usuario ID={user_id}")
 
     if usuario.mfa_enabled:
@@ -287,9 +292,10 @@ async def mfa_verify_setup(
         await delete_email_otp(user_id)  # Consumir
     else:
         # Fallback a TOTP de aplicación
-        raw_secret = decrypt_secret(usuario.mfa_secret_encrypted)
-        if verify_totp(raw_secret, data.code):
-            is_valid = True
+        if usuario.mfa_secret_encrypted:
+            raw_secret = decrypt_secret(usuario.mfa_secret_encrypted)
+            if verify_totp(raw_secret, data.code):
+                is_valid = True
 
     if not is_valid:
         await increment_mfa_attempts(user_id, client_ip)
@@ -431,9 +437,10 @@ async def mfa_verify(
         await delete_email_otp(user_id)  # Consumir
     else:
         # Fallback a TOTP de aplicación
-        raw_secret = decrypt_secret(usuario.mfa_secret_encrypted)
-        if verify_totp(raw_secret, data.code):
-            is_valid = True
+        if usuario.mfa_secret_encrypted:
+            raw_secret = decrypt_secret(usuario.mfa_secret_encrypted)
+            if verify_totp(raw_secret, data.code):
+                is_valid = True
 
     if not is_valid:
         await increment_mfa_attempts(user_id, client_ip)
@@ -505,7 +512,7 @@ async def mfa_verify_backup(
         )
 
     is_valid, new_hashed_codes_json = verify_and_consume_backup_code(
-        data.backup_code, usuario.mfa_backup_codes
+        data.backup_code, usuario.mfa_backup_codes or ""
     )
 
     if not is_valid:
@@ -587,9 +594,10 @@ async def mfa_disable(
         is_valid = True
         await delete_email_otp(user_id)
     else:
-        raw_secret = decrypt_secret(usuario.mfa_secret_encrypted)
-        if verify_totp(raw_secret, data.code):
-            is_valid = True
+        if usuario.mfa_secret_encrypted:
+            raw_secret = decrypt_secret(usuario.mfa_secret_encrypted)
+            if verify_totp(raw_secret, data.code):
+                is_valid = True
 
     if not is_valid:
         logger.warning(

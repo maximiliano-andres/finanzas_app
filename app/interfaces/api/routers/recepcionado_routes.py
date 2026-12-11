@@ -64,7 +64,7 @@ async def obtener_recepcionado(
     session: AsyncSession = Depends(get_db),
 ):
     # Aplicar filtros de seguridad si no es administrador
-    user_id = int(current_user.get("sub"))
+    user_id = int(current_user["sub"])
 
     # Reconstrucción de nombre completo para coincidir con el campo solicitante (incluso con dobles espacios)
     full_name_parts = [
@@ -169,7 +169,7 @@ async def crear_recepcionado(
     data.usuario_id = (
         origen.usuario_id
         if origen and origen.usuario_id
-        else int(current_user.get("sub"))
+        else int(current_user["sub"])
     )
 
     recepcionado, error = await crear_recepcionado_service(data, session)
@@ -191,7 +191,7 @@ async def actualizar_recepcionado(
     session: AsyncSession = Depends(get_db),
 ):
     # Validar propiedad del recurso si no es administrador
-    user_id = int(current_user.get("sub"))
+    user_id = int(current_user["sub"])
     user_name = current_user.get("nombre") or current_user.get("primer_nombre")
     role = current_user.get("rol_nombre")
 

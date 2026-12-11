@@ -60,16 +60,20 @@ async def crear_recepcionado_service(data: RecepcionadoIn, session: AsyncSession
             return None, mensaje
 
     # También validar el campo 'folio' consolidado si es diferente
-    if data.folio not in folios_a_validar:
-        existe, mensaje = await check_folio_exists_global(
-            data.folio,
-            session,
-            exclude_solicitud_id=exclude_sid,
-            solicitante_context=data.solicitante,
-            empresa_context=data.empresa,
-        )
-        if existe:
-            return None, mensaje
+    folios_consolidados = (
+        [data.folio] if isinstance(data.folio, str) else list(data.folio)
+    )
+    for folio_consolidado in folios_consolidados:
+        if folio_consolidado and folio_consolidado not in folios_a_validar:
+            existe, mensaje = await check_folio_exists_global(
+                folio_consolidado,
+                session,
+                exclude_solicitud_id=exclude_sid,
+                solicitante_context=data.solicitante,
+                empresa_context=data.empresa,
+            )
+            if existe:
+                return None, mensaje
 
     # Verificar solicitante existente (Utilizamos select básico de Core)
     result = await session.execute(

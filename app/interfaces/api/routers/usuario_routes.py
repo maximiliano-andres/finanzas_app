@@ -59,8 +59,8 @@ async def crear_usuario(
     try:
         usuario, temp_password, error = await crear_usuario_service(data, session)
 
-        if error:
-            raise HTTPException(status_code=400, detail=error)
+        if error or usuario is None:
+            raise HTTPException(status_code=400, detail=error or "Error al crear usuario")
 
         logger.info(f"===> Usuario creado exitosamente: {usuario.email}")
 

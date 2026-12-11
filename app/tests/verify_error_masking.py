@@ -28,7 +28,7 @@ async def test_error_masking():
             "DETALLE INTERNO SENSIBLE: Error en la tabla 'usuarios' cerca de 'DROP TABLE'..."
         )
 
-    middleware = ErrorMiddleware(app=None)
+    middleware = ErrorMiddleware(app=MagicMock())
 
     # Ejecutar dispatch
     try:

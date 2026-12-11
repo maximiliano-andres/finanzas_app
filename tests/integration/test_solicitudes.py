@@ -624,7 +624,7 @@ def test_creaciones_concurrentes_no_duplican_folio(db, users, monkeypatch):
     from sqlalchemy.pool import NullPool
 
     import app.domain.services.todas_solicitudes as svc
-    from app.domain.dto.todas_solicitudesDTO import Todas_SolicitudesIn
+    from app.domain.dto.todas_solicitudesDTO import Meses_validos, Todas_SolicitudesIn
 
     original = svc.check_folio_exists_global
 
@@ -650,7 +650,7 @@ def test_creaciones_concurrentes_no_duplican_folio(db, users, monkeypatch):
             proceso="P",
             monto=1,
             reviso="r",
-            mes_de_proceso="NOVIEMBRE",
+            mes_de_proceso=Meses_validos("NOVIEMBRE"),
             anio=2026,
             cuenta_contable="1",
             auxiliar="1",
@@ -658,6 +658,10 @@ def test_creaciones_concurrentes_no_duplican_folio(db, users, monkeypatch):
             unidad_de_negocio="U",
             folio_uno="RACE-1",
             monto_por_folio_uno=1,
+            monto_por_folio_dos=None,
+            monto_por_folio_tres=None,
+            monto_por_folio_cuatro=None,
+            monto_por_folio_cinco=None,
         )
 
         async def one():

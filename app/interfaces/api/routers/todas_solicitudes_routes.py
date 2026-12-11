@@ -58,7 +58,7 @@ async def obtener_todas_solicitudes(
     from app.infrastructure.utils.pagination_utils import paginate_query
 
     # Aplicar filtros de seguridad si el usuario no es Admin/Supervisor
-    user_id = int(current_user.get("sub"))
+    user_id = int(current_user["sub"])
     # Reconstrucción de nombre completo para coincidir con el campo solicitante (incluso con dobles espacios)
     full_name_parts = [
         current_user.get("primer_nombre", ""),
@@ -166,7 +166,7 @@ async def crear_todas_solicitudes(
         from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
         from app.domain.models.tabla_usuarios_obras import UsuariosObras
 
-        user_id_check = int(current_user.get("sub"))
+        user_id_check = int(current_user["sub"])
         obras_usuario = await session.execute(
             select(ProcesosAuxiliares.detalle)
             .join(UsuariosObras, ProcesosAuxiliares.id == UsuariosObras.obra_id)
@@ -216,7 +216,7 @@ async def crear_todas_solicitudes(
 
         # Intentar identificar a qué folio pertenece por el nombre del archivo (prefijo)
         # El frontend debe enviar archivos con nombre "FOLIO_nombreoriginal.pdf"
-        filename = pdf_file.filename
+        filename = pdf_file.filename or ""
         target_folio = None
 
         for f in folios_list:
@@ -238,7 +238,7 @@ async def crear_todas_solicitudes(
 
     # Preparar el diccionario para el DTO con los campos específicos
     data_dict = {
-        "usuario_id": int(current_user.get("sub")),
+        "usuario_id": int(current_user["sub"]),
         "solicitante": solicitante,
         "fecha_solicitud": fecha_solicitud,
         "folio": folios_list,  # Se guarda como lista en el DTO
@@ -315,7 +315,7 @@ async def actualizar_todas_solicitudes(
     session: AsyncSession = Depends(get_db),
 ):
     # Validar propiedad del recurso si no es administrador
-    user_id = int(current_user.get("sub"))
+    user_id = int(current_user["sub"])
     user_name = current_user.get("nombre") or current_user.get("primer_nombre")
     role = current_user.get("rol_nombre")
 
@@ -538,7 +538,7 @@ async def eliminar_todas_solicitudes(
         raise HTTPException(status_code=400, detail="ID no proporcionado")
 
     # Validar propiedad del recurso si no es administrador
-    user_id = int(current_user.get("sub"))
+    user_id = int(current_user["sub"])
     user_name = current_user.get("nombre") or current_user.get("primer_nombre")
     role = current_user.get("rol_nombre")
     cargo = current_user.get("cargo")

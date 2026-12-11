@@ -38,7 +38,9 @@ async def close_redis():
 # --- Funciones MFA ---
 
 
-async def store_mfa_pending(user_id: int, token: str, expire_seconds: int = None):
+async def store_mfa_pending(
+    user_id: int, token: str, expire_seconds: int | None = None
+):
     if not redis_client:
         return
     if expire_seconds is None:
@@ -59,7 +61,7 @@ async def delete_mfa_pending(token: str):
 
 
 async def increment_mfa_attempts(
-    user_id: int, ip: str, expire_seconds: int = None
+    user_id: int, ip: str, expire_seconds: int | None = None
 ) -> int:
     if not redis_client:
         return 1
@@ -72,7 +74,9 @@ async def increment_mfa_attempts(
     return attempts
 
 
-async def is_mfa_locked(user_id: int, ip: str, max_attempts: int = None) -> bool:
+async def is_mfa_locked(
+    user_id: int, ip: str, max_attempts: int | None = None
+) -> bool:
     if not redis_client:
         return False
     if max_attempts is None:
@@ -94,7 +98,9 @@ async def clear_mfa_attempts(user_id: int, ip: str):
 # --- Funciones Email OTP ---
 
 
-async def store_email_otp(user_id: int, otp: str, expire_seconds: int = None):
+async def store_email_otp(
+    user_id: int, otp: str, expire_seconds: int | None = None
+):
     if not redis_client:
         return
     if expire_seconds is None:
@@ -114,7 +120,9 @@ async def delete_email_otp(user_id: int):
     await redis_client.delete(f"email_otp:{user_id}")
 
 
-async def check_email_otp_rate_limit(user_id: int, expire_seconds: int = None) -> bool:
+async def check_email_otp_rate_limit(
+    user_id: int, expire_seconds: int | None = None
+) -> bool:
     """Verifica si ya se envió un OTP recientemente (ej. en el último minuto). Retorna True si está en rate limit."""
     if not redis_client:
         return False
@@ -132,7 +140,7 @@ async def check_email_otp_rate_limit(user_id: int, expire_seconds: int = None) -
 
 
 async def increment_login_attempts(
-    email: str, ip: str, expire_seconds: int = None
+    email: str, ip: str, expire_seconds: int | None = None
 ) -> int:
     if not redis_client:
         return 1
@@ -145,7 +153,9 @@ async def increment_login_attempts(
     return attempts
 
 
-async def is_login_locked(email: str, ip: str, max_attempts: int = None) -> bool:
+async def is_login_locked(
+    email: str, ip: str, max_attempts: int | None = None
+) -> bool:
     if not redis_client:
         return False
     if max_attempts is None:

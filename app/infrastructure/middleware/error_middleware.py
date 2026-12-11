@@ -7,7 +7,7 @@ from pathlib import Path
 
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -109,7 +109,7 @@ class ErrorMiddleware(BaseHTTPMiddleware):
                     status_code=422,
                     content=error_response(
                         message="Error de validación en los datos",
-                        errors=e.errors(),
+                        errors=list(e.errors()),
                         request=request,
                         status_code=422,
                     ),
@@ -167,13 +167,13 @@ class ErrorMiddleware(BaseHTTPMiddleware):
             return True
         return False
 
-    def _handle_http_error(self, request: Request, status_code: int) -> HTMLResponse:
+    def _handle_http_error(self, request: Request, status_code: int) -> Response:
         logger.warning(f"Error HTTP {status_code} en {request.url.path}")
         return self._render_error_template(request, status_code)
 
     def _render_error_template(
         self, request: Request, status_code: int
-    ) -> HTMLResponse:
+    ) -> Response:
         template = ErrorHandler.get_template_for_status(status_code)
 
         try:

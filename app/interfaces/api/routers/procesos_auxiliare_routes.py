@@ -38,7 +38,7 @@ async def obtener_procesos_auxiliares(
     from app.infrastructure.utils.pagination_utils import paginate_query
 
     role = current_user.get("rol_nombre")
-    user_id = int(current_user.get("sub"))
+    user_id = int(current_user["sub"])
 
     query = SELECT_PROCESOS_AUXILIARES
 

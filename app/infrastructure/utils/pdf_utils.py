@@ -26,16 +26,17 @@ async def _satinizar_nombre_de_archivo(nombre_archivo: str) -> str:
 # + sufijo UUID para evitar colisiones.
 async def optimizar_y_guardar_pdf(
     file_content: bytes,
-    original_filename: str,
+    original_filename: str | None,
     numero_folio: str,
     folder_name: str = "doc_pdf",
 ) -> str:
+    safe_filename = original_filename or "documento.pdf"
 
     storage_path = Path(folder_name)
     storage_path.mkdir(parents=True, exist_ok=True)
 
     try:
-        nombre_limpio = await _satinizar_nombre_de_archivo(original_filename)
+        nombre_limpio = await _satinizar_nombre_de_archivo(safe_filename)
         nombre_base = Path(nombre_limpio).stem
         # AUDITORÍA H-03: siempre ".pdf"; antes se conservaba la extensión del cliente (p.ej. .html → XSS al servirlo).
         ext = ".pdf"
@@ -56,7 +57,7 @@ async def optimizar_y_guardar_pdf(
                 linearize=True,
                 compress_streams=True,
                 recompress_flate=True,
-                object_stream_mode=pikepdf.ObjectStreamMode.generate,
+                object_stream_mode=pikepdf.ObjectStreamMode.generate,  # type: ignore[arg-type]
             )
 
         logger.info(f"PDF optimizado y guardado con éxito (ObjectStreams): {full_path}")
@@ -67,7 +68,7 @@ async def optimizar_y_guardar_pdf(
 
         # Fallback seguro
         try:
-            nombre_limpio = await _satinizar_nombre_de_archivo(original_filename)
+            nombre_limpio = await _satinizar_nombre_de_archivo(safe_filename)
             nombre_base = Path(nombre_limpio).stem
             # AUDITORÍA H-03: siempre ".pdf"; antes se conservaba la extensión del cliente (p.ej. .html → XSS al servirlo).
             ext = ".pdf"

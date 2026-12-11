@@ -39,6 +39,11 @@ async def change_password(
     user_id = int(current_user_dict["sub"])
     usuario = await session.get(Usuarios, user_id)
 
+    if not usuario:
+        return error_response(
+            "Usuario no encontrado.", request=request, status_code=404
+        )
+
     if not verify_password(usuario.hashed_password, data.old_password):
         logger.warning(
             f"Intento fallido de cambio de contraseña para usuario ID={user_id}: Contraseña actual incorrecta."
@@ -98,6 +103,11 @@ async def force_change_password(
     """Cambio de contraseña obligatorio. Requiere la anterior y valida complejidad."""
     user_id = int(current_user_dict["sub"])
     usuario = await session.get(Usuarios, user_id)
+
+    if not usuario:
+        return error_response(
+            "Usuario no encontrado.", request=request, status_code=404
+        )
 
     if not usuario.must_change_password:
         return error_response(

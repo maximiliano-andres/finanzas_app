@@ -38,7 +38,7 @@ async def _condiciones_alcance(current_user: dict, session: AsyncSession) -> lis
     ]:
         return []
 
-    user_id = int(current_user.get("sub"))
+    user_id = int(current_user["sub"])
     user_name = current_user.get("nombre") or current_user.get("primer_nombre")
     obras_usuario = await session.execute(
         select(ProcesosAuxiliares.detalle)
@@ -81,7 +81,7 @@ async def obtener_historico_solicitud(
     """
     try:
         # Aplicar filtros de seguridad si no es administrador
-        user_id = int(current_user.get("sub"))
+        user_id = int(current_user["sub"])
         user_name = current_user.get("nombre") or current_user.get("primer_nombre")
         role = current_user.get("rol_nombre")
         cargo = current_user.get("cargo")
@@ -174,7 +174,7 @@ async def obtener_todo_historico(
     from app.infrastructure.utils.pagination_utils import paginate_query
 
     # Aplicar filtros de seguridad si no es administrador
-    user_id = int(current_user.get("sub"))
+    user_id = int(current_user["sub"])
     user_name = current_user.get("nombre") or current_user.get("primer_nombre")
     role = current_user.get("rol_nombre")
     cargo = current_user.get("cargo")

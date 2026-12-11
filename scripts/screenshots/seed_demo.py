@@ -160,9 +160,11 @@ def main() -> None:
         cuentas = dict(
             c.execute("SELECT nombre, cuenta_objeto FROM procesos").fetchall()
         )
-        rol_admin = c.execute(
+        rol_row = c.execute(
             "SELECT id FROM roles WHERE nombre = 'Administrador'"
-        ).fetchone()[0]
+        ).fetchone()
+        assert rol_row is not None
+        rol_admin = rol_row[0]
 
         c.execute("DELETE FROM tabla_todas_solicitudes")
         for aux, detalle in OBRAS:
@@ -173,13 +175,15 @@ def main() -> None:
             )
         obra_por_aux = dict(OBRAS)
 
-        admin = c.execute(
+        admin_row = c.execute(
             "INSERT INTO usuarios (cargo, nombre_1, apellido_1, email, hashed_password, rol_id, rut, mfa_enabled, "
             "must_change_password, created_at, updated_at) VALUES ('Administrador', 'andrea', 'morales', "
             "'andrea.morales@flujopago.cl', %s, %s, '15111222-3', FALSE, FALSE, now(), now()) "
             "ON CONFLICT (email) DO UPDATE SET nombre_1 = EXCLUDED.nombre_1 RETURNING id",
             (hash_password("Demo_Captura2026!"), rol_admin),
-        ).fetchone()[0]
+        ).fetchone()
+        assert admin_row is not None
+        admin = admin_row[0]
 
         for (
             sid,

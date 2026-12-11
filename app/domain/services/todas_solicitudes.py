@@ -88,8 +88,8 @@ async def check_folio_exists_global(
             tabla.folio_tres,
             tabla.folio_cuatro,
             tabla.folio_cinco,
-            tabla.solicitante if hasattr(tabla, "solicitante") else None,
-            tabla.empresa if hasattr(tabla, "empresa") else None,
+            tabla.solicitante,
+            tabla.empresa,
         ).where(
             (tabla.folio.like(f"%{folio}%"))
             | (tabla.folio_uno == folio)
@@ -190,8 +190,10 @@ async def crear_todas_solicitudes_service(
     folios = data.folio
     if isinstance(folios, str):
         folios = [folios.strip()]
-    else:
+    elif folios is not None:
         folios = [str(f).strip() for f in folios if f]
+    else:
+        folios = []
 
     # Validar unicidad de cada folio en todas las tablas
     for folio in folios:

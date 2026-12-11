@@ -1,4 +1,5 @@
-from sqlalchemy import BigInteger, Column, String
+from sqlalchemy import BigInteger, String
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.infrastructure.db.database import Base
 
@@ -6,5 +7,5 @@ from app.infrastructure.db.database import Base
 class Roles(Base):
     __tablename__ = "roles"
 
-    id = Column(BigInteger, primary_key=True, index=True)
-    nombre = Column(String(50), nullable=False, unique=True)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, index=True)
+    nombre: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)

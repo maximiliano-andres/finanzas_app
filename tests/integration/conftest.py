@@ -25,6 +25,7 @@ from datetime import date, datetime, timedelta
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 from urllib.parse import urlparse
 
 import pytest
@@ -110,40 +111,47 @@ class DB:
 
     def execute(self, sql: str, params: dict | tuple | None = None) -> None:
         with self._conn() as c:
-            c.execute(sql, params)
+            c.execute(cast(Any, sql), params)
 
     def one(self, sql: str, params: dict | tuple | None = None) -> dict | None:
         with self._conn() as c:
-            cur = c.execute(sql, params)
+            cur = c.execute(cast(Any, sql), params)
             row = cur.fetchone()
-            if row is None:
+            if row is None or cur.description is None:
                 return None
             return dict(zip([d.name for d in cur.description], row))
 
     def all(self, sql: str, params: dict | tuple | None = None) -> list[dict]:
         with self._conn() as c:
-            cur = c.execute(sql, params)
+            cur = c.execute(cast(Any, sql), params)
+            if cur.description is None:
+                return []
             cols = [d.name for d in cur.description]
             return [dict(zip(cols, r)) for r in cur.fetchall()]
 
     def scalar(self, sql: str, params: dict | tuple | None = None):
         with self._conn() as c:
-            row = c.execute(sql, params).fetchone()
+            row = c.execute(cast(Any, sql), params).fetchone()
             return row[0] if row else None
 
     def count(
         self, table: str, where: str = "TRUE", params: dict | tuple | None = None
     ) -> int:
-        return self.scalar(f"SELECT COUNT(*) FROM {table} WHERE {where}", params)
+        return int(
+            self.scalar(f"SELECT COUNT(*) FROM {table} WHERE {where}", params) or 0
+        )
 
     # ---- fábricas de datos ----
     def insert(self, table: str, values: dict) -> int:
         cols = ", ".join(values)
         ph = ", ".join(f"%({k})s" for k in values)
         with self._conn() as c:
-            return c.execute(
-                f"INSERT INTO {table} ({cols}) VALUES ({ph}) RETURNING id", values
-            ).fetchone()[0]
+            row = c.execute(
+                cast(Any, f"INSERT INTO {table} ({cols}) VALUES ({ph}) RETURNING id"),
+                values,
+            ).fetchone()
+            assert row is not None
+            return int(row[0])
 
     def insert_solicitud(
         self, table: str = "tabla_todas_solicitudes", **overrides
@@ -297,7 +305,8 @@ def client():
 def redis_client():
     r = redis_sync.Redis.from_url(TEST_REDIS_URL, decode_responses=True)
     yield r
-    r.close()
+    if r is not None:
+        r.close()
 
 
 def _snapshot_files() -> set[Path]:
@@ -459,7 +468,7 @@ def expired_token(user: User) -> str:
     return create_token(claims, -10)
 
 
-def data_of(resp) -> object:
+def data_of(resp) -> Any:
     """Extrae `data` del sobre estándar {status, code, data,...} que agrega ResponseWrapperMiddleware."""
     body = resp.json()
     return body.get("data", body) if isinstance(body, dict) else body
