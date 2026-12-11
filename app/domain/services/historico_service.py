@@ -141,8 +141,6 @@ async def registrar_cambio_historico(
         return True, None
 
     except Exception as e:
-        error_msg = (
-            f"Error registrando histórico para solicitud {id_solicitud}: {e!s}"
-        )
+        error_msg = f"Error registrando histórico para solicitud {id_solicitud}: {e!s}"
         logger.error(error_msg)
         return False, error_msg

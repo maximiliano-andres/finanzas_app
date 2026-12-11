@@ -403,9 +403,7 @@ async def agregar_pdf_a_recepcionado(
 
     except Exception as e:
         logger.error(f"Error al agregar PDF a recepcionado {id}: {e}")
-        raise HTTPException(
-            status_code=500, detail=f"Error al procesar el PDF: {e!s}"
-        )
+        raise HTTPException(status_code=500, detail=f"Error al procesar el PDF: {e!s}")
 
 
 @router.delete("/recepcionado/{id}/pdf", tags=["Recepcionado"])
@@ -470,6 +468,4 @@ async def eliminar_pdf_de_recepcionado(
 
     except Exception as e:
         logger.error(f"Error al eliminar PDF de recepcionado {id}: {e}")
-        raise HTTPException(
-            status_code=500, detail=f"Error al eliminar el PDF: {e!s}"
-        )
+        raise HTTPException(status_code=500, detail=f"Error al eliminar el PDF: {e!s}")

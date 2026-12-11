@@ -30,9 +30,7 @@ class APIResponse(BaseModel, Generic[T]):
     path: str = Field(..., description="Ruta de la solicitud")
     method: str = Field(..., description="Método HTTP de la solicitud")
     message: str = Field(..., description="Mensaje descriptivo")
-    data: T | None = Field(
-        None, description="Datos de la respuesta (solo en success)"
-    )
+    data: T | None = Field(None, description="Datos de la respuesta (solo en success)")
     errors: list[ErrorDetail] | None = Field(
         None, description="Detalles de errores (solo en error)"
     )

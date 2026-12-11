@@ -442,9 +442,7 @@ async def agregar_pdf_a_solicitud(
         raise
     except Exception as e:
         logger.error(f"Error al agregar PDF a solicitud {id}: {e}")
-        raise HTTPException(
-            status_code=500, detail=f"Error al procesar el PDF: {e!s}"
-        )
+        raise HTTPException(status_code=500, detail=f"Error al procesar el PDF: {e!s}")
 
 
 @router.delete("/todas_solicitudes/{id}/pdf", tags=["Todas las solicitudes"])
@@ -524,9 +522,7 @@ async def eliminar_pdf_de_solicitud(
         raise
     except Exception as e:
         logger.error(f"Error al eliminar PDF de solicitud {id}: {e}")
-        raise HTTPException(
-            status_code=500, detail=f"Error al eliminar el PDF: {e!s}"
-        )
+        raise HTTPException(status_code=500, detail=f"Error al eliminar el PDF: {e!s}")
 
 
 @router.delete("/todas_solicitudes/{id}", tags=["Todas las solicitudes"])
@@ -580,7 +576,6 @@ async def eliminar_todas_solicitudes(
     todas_solicitudes = await session.get(Tabla_Todas_Solicitudes, id)
     if not todas_solicitudes:
         raise HTTPException(status_code=404, detail="Solicitud no encontrada")
-
 
     # [DEBUG] logger.debug(f"Ruta de eliminación alcanzada para solicitud {id}. CWD: {os.getcwd()}")
     # Eliminar PDFs asociados antes de borrar el registro (Solo si NO se solicita preservarlos)

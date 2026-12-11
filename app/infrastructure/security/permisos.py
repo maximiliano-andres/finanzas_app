@@ -7,7 +7,6 @@ transiciones de estado que el frontend ejecuta) para aplicarlas también en los 
 omitían (IDOR / escalamiento en el flujo de aprobación).
 """
 
-
 # Mismas listas usadas por GET /todas_solicitudes, /recepcionado y /historico.
 ROLES_ALTA_VISIBILIDAD = {"Administrador", "Supervisor", "Responsable Finanzas"}
 CARGOS_ALTA_VISIBILIDAD = {

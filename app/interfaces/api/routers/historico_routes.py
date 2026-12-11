@@ -138,9 +138,7 @@ async def obtener_historico_solicitud(
         return historicos
 
     except Exception as e:
-        logger.error(
-            f"Error al obtener histórico de solicitud {id_solicitud}: {e!s}"
-        )
+        logger.error(f"Error al obtener histórico de solicitud {id_solicitud}: {e!s}")
         raise HTTPException(
             status_code=500, detail=f"Error al obtener histórico: {e!s}"
         )

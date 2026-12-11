@@ -1,4 +1,3 @@
-
 from fastapi import Depends, HTTPException, Request, status
 
 from app.infrastructure.security.jwt_handler import verify_token
