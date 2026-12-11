@@ -1,12 +1,13 @@
 # schemas.py
-from pydantic import BaseModel, ConfigDict
 from enum import Enum
-from typing import Optional
+
+from pydantic import BaseModel, ConfigDict
+
 
 class EstadoSolicitudProcesos(str, Enum):
     Activo = "ACTIVO"
     Inactivo = "INACTIVO"
-    
+
 
 # DTO para crear (input)
 class ProcesosIn(BaseModel):

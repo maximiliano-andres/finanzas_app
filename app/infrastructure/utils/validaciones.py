@@ -1,7 +1,7 @@
 # app/domain/validators/validators.py
 import re
-from pydantic import field_validator
 
+from pydantic import field_validator
 
 NAME_REGEX = re.compile(r"^[A-Za-zÁÉÍÓÚáéíóúÑñ\s'-]{2,50}$")
 PASSWORD_MIN_LENGTH = 8
@@ -118,6 +118,7 @@ _EMAILS_PRUEBA_HISTORICOS = "casa2301teo@gmail.com,basti@pushhr.cl,max.andres@pu
 
 def _emails_prueba_permitidos() -> list[str]:
     import os
+
     raw = os.getenv("EMAILS_PRUEBA_PERMITIDOS", _EMAILS_PRUEBA_HISTORICOS)
     emails = [e.strip().lower() for e in raw.split(",") if e.strip()]
     # El super administrador sembrado siempre debe poder iniciar sesión.
@@ -145,7 +146,8 @@ def validate_corporate_email(field: str):
             return email_clean
 
         if not (
-            CORPORATIVO_EMAIL_REGEX.match(email_clean) or GRUPO_EMAIL_REGEX.match(email_clean)
+            CORPORATIVO_EMAIL_REGEX.match(email_clean)
+            or GRUPO_EMAIL_REGEX.match(email_clean)
         ):
             raise ValueError(
                 "El correo debe pertenecer al dominio @flujopago.cl o @grupodemo.cl"

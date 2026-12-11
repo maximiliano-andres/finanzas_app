@@ -1,17 +1,18 @@
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.infrastructure.security.jwt_handler import verify_token
-from app.infrastructure.db.database import get_db
 from app.domain.models.tabla_usuarios import Usuarios
+from app.infrastructure.db.database import get_db
+from app.infrastructure.security.jwt_handler import verify_token
 
 bearer_scheme = HTTPBearer()  # Extrae del header Authorization: Bearer <token>
 
+
 async def obtener_usuario_token_valido(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
-    session: AsyncSession = Depends(get_db)
+    session: AsyncSession = Depends(get_db),
 ):
     token = credentials.credentials
 
@@ -25,6 +26,8 @@ async def obtener_usuario_token_valido(
     usuario = await session.scalar(query)
 
     if not usuario:
-        raise HTTPException(status_code=401, detail="Usuario no encontrado o deshabilitado")
+        raise HTTPException(
+            status_code=401, detail="Usuario no encontrado o deshabilitado"
+        )
 
     return usuario

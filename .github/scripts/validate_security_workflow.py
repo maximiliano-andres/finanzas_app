@@ -5,9 +5,7 @@ Verifica que todas las herramientas y archivos estén configurados correctamente
 """
 
 import os
-import json
 import subprocess
-from pathlib import Path
 
 
 def check_file_exists(path, description):
@@ -22,7 +20,7 @@ def check_file_exists(path, description):
 
 def check_command_exists(command, description):
     """Verifica si un comando está disponible"""
-    result = subprocess.run(['which', command], capture_output=True)
+    result = subprocess.run(["which", command], capture_output=True)
     if result.returncode == 0:
         print(f"✅ {description}: {command}")
         return True
@@ -33,14 +31,16 @@ def check_command_exists(command, description):
 
 def validate_requirements():
     """Valida que requirements.txt sea parseble"""
-    if not os.path.exists('requirements.txt'):
+    if not os.path.exists("requirements.txt"):
         print("❌ requirements.txt no encontrado")
         return False
-    
+
     try:
-        with open('requirements.txt', 'r') as f:
+        with open("requirements.txt", "r") as f:
             lines = f.readlines()
-            valid_lines = [l.strip() for l in lines if l.strip() and not l.strip().startswith('#')]
+            valid_lines = [
+                l.strip() for l in lines if l.strip() and not l.strip().startswith("#")
+            ]
             print(f"✅ requirements.txt válido: {len(valid_lines)} paquetes")
             return True
     except Exception as e:
@@ -50,35 +50,36 @@ def validate_requirements():
 
 def validate_workflow_yaml():
     """Valida la estructura del workflow YAML"""
-    workflow_path = '.github/workflows/security-workflow.yml'
-    
+    workflow_path = ".github/workflows/security-workflow.yml"
+
     if not os.path.exists(workflow_path):
         print(f"❌ Workflow no encontrado: {workflow_path}")
         return False
-    
+
     try:
         import yaml
-        with open(workflow_path, 'r') as f:
+
+        with open(workflow_path, "r") as f:
             data = yaml.safe_load(f)
-            
+
         # Verificar estructura básica
-        required_keys = ['name', 'on', 'jobs']
+        required_keys = ["name", "on", "jobs"]
         for key in required_keys:
             if key not in data:
                 print(f"❌ Workflow YAML falta clave: {key}")
                 return False
-        
+
         # Verificar jobs
-        jobs = data.get('jobs', {})
-        required_jobs = ['changes', 'safety', 'pip-audit', 'report']
+        jobs = data.get("jobs", {})
+        required_jobs = ["changes", "safety", "pip-audit", "report"]
         for job in required_jobs:
             if job not in jobs:
                 print(f"❌ Workflow YAML falta job: {job}")
                 return False
-        
+
         print(f"✅ Workflow YAML válido: {len(jobs)} jobs configurados")
         return True
-        
+
     except ImportError:
         print("⚠️  PyYAML no instalado, ignorando validación YAML")
         return True
@@ -88,30 +89,39 @@ def validate_workflow_yaml():
 
 
 def main():
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("🔒 Validador de Workflow de Seguridad - FlujoPago")
-    print("="*60 + "\n")
-    
+    print("=" * 60 + "\n")
+
     checks = []
-    
+
     print("📋 Verificando estructura del proyecto...\n")
-    checks.append(check_file_exists('requirements.txt', 'Archivo de dependencias'))
-    checks.append(check_file_exists('.github/workflows/security-workflow.yml', 'Workflow de seguridad'))
-    checks.append(check_file_exists('.github/scripts/generate_security_report.py', 'Script generador de reportes'))
-    
+    checks.append(check_file_exists("requirements.txt", "Archivo de dependencias"))
+    checks.append(
+        check_file_exists(
+            ".github/workflows/security-workflow.yml", "Workflow de seguridad"
+        )
+    )
+    checks.append(
+        check_file_exists(
+            ".github/scripts/generate_security_report.py",
+            "Script generador de reportes",
+        )
+    )
+
     print("\n🔍 Validando archivos de configuración...\n")
     checks.append(validate_requirements())
     checks.append(validate_workflow_yaml())
-    
+
     print("\n📦 Verificando herramientas disponibles...\n")
-    checks.append(check_command_exists('python3', 'Python 3'))
-    checks.append(check_command_exists('git', 'Git'))
-    
+    checks.append(check_command_exists("python3", "Python 3"))
+    checks.append(check_command_exists("git", "Git"))
+
     print("\n📊 Resumen de validación:\n")
     passed = sum(checks)
     total = len(checks)
     print(f"Verificaciones exitosas: {passed}/{total}")
-    
+
     if passed == total:
         print("\n✅ ¡TODAS LAS VERIFICACIONES PASARON!")
         print("\n📌 Próximos pasos:")

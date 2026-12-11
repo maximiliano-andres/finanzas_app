@@ -1,7 +1,8 @@
+import mimetypes
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
-from pathlib import Path
-import mimetypes
 
 from app.infrastructure.security.auth_token_roles import get_current_user
 from app.infrastructure.utils.logger_personalizado import setup_logger
@@ -68,7 +69,9 @@ async def descargar_doc_pdf(
 ):
     """Descarga autenticada de documentos PDF de soporte."""
     file_path = _get_safe_path("doc_pdf", filename)
-    logger.info(f"PDF descargado: doc_pdf/{filename} por usuario ID={current_user.get('sub')}")
+    logger.info(
+        f"PDF descargado: doc_pdf/{filename} por usuario ID={current_user.get('sub')}"
+    )
     return _file_response(file_path, filename)
 
 
@@ -79,7 +82,9 @@ async def descargar_pdf_firmado(
 ):
     """Descarga autenticada de PDFs firmados."""
     file_path = _get_safe_path("PDF_firmados", filename)
-    logger.info(f"PDF descargado: PDF_firmados/{filename} por usuario ID={current_user.get('sub')}")
+    logger.info(
+        f"PDF descargado: PDF_firmados/{filename} por usuario ID={current_user.get('sub')}"
+    )
     return _file_response(file_path, filename)
 
 
@@ -90,5 +95,7 @@ async def descargar_pdf_autorizacion(
 ):
     """Descarga autenticada de PDFs de registro de autorización."""
     file_path = _get_safe_path("PDF_autorizaciones", filename)
-    logger.info(f"PDF descargado: PDF_autorizaciones/{filename} por usuario ID={current_user.get('sub')}")
+    logger.info(
+        f"PDF descargado: PDF_autorizaciones/{filename} por usuario ID={current_user.get('sub')}"
+    )
     return _file_response(file_path, filename)

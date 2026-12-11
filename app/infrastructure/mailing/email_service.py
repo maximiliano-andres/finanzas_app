@@ -1,7 +1,10 @@
 import os
-import aiosmtplib
 from email.message import EmailMessage
+from typing import cast
+
+import aiosmtplib
 from premailer import transform
+
 from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("EMAIL_SERVICE")
@@ -28,7 +31,7 @@ def is_domain_allowed(email: str) -> bool:
 
 
 async def send_email_async(
-    to_email: str, subject: str, html_content: str, embedded_images: dict = None
+    to_email: str, subject: str, html_content: str, embedded_images: dict | None = None
 ):
     """
     Envía un email asíncrono con soporte para imágenes embebidas.
@@ -52,14 +55,17 @@ async def send_email_async(
 
         # Add embedded images
         if embedded_images:
-            for cid, (filename, data, maintype, subtype) in embedded_images.items():
-                msg.get_payload()[0].add_related(
-                    data,
-                    maintype=maintype,
-                    subtype=subtype,
-                    cid=f"<{cid}>",
-                    filename=filename,
-                )
+            payload = msg.get_payload()
+            if isinstance(payload, list) and payload:
+                html_part = cast(EmailMessage, payload[0])
+                for cid, (filename, data, maintype, subtype) in embedded_images.items():
+                    html_part.add_related(
+                        data,
+                        maintype=maintype,
+                        subtype=subtype,
+                        cid=f"<{cid}>",
+                        filename=filename,
+                    )
 
         await aiosmtplib.send(
             msg,
@@ -172,7 +178,11 @@ def generate_temp_password_email_template(
     Se usa tanto al crear un usuario nuevo como al restablecer su contraseña.
     motivo: 'creación' | 'restablecimiento'
     """
-    accion = "Tu cuenta ha sido creada" if motivo == "creación" else "Tu contraseña ha sido restablecida"
+    accion = (
+        "Tu cuenta ha sido creada"
+        if motivo == "creación"
+        else "Tu contraseña ha sido restablecida"
+    )
     return f"""
     <html>
         <head>
@@ -220,4 +230,3 @@ def generate_temp_password_email_template(
         </body>
     </html>
     """
-

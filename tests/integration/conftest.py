@@ -15,6 +15,7 @@ Garantías de aislamiento por test:
 
 Ejecución recomendada: scripts/run_backend_tests.sh (levanta Postgres/Redis efímeros en Docker).
 """
+
 from __future__ import annotations
 
 import os
@@ -24,6 +25,7 @@ from datetime import date, datetime, timedelta
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 from urllib.parse import urlparse
 
 import pytest
@@ -32,14 +34,19 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 TEST_DATABASE_URL = os.environ.get(
-    "TEST_DATABASE_URL", "postgresql+asyncpg://flujopago_test:flujopago_test_pass@127.0.0.1:55433/flujopago_test"
+    "TEST_DATABASE_URL",
+    "postgresql+asyncpg://flujopago_test:flujopago_test_pass@127.0.0.1:55433/flujopago_test",
 )
-TEST_REDIS_URL = os.environ.get("TEST_REDIS_URL", "redis://:redis_test_pass@127.0.0.1:56380/0")
+TEST_REDIS_URL = os.environ.get(
+    "TEST_REDIS_URL", "redis://:redis_test_pass@127.0.0.1:56380/0"
+)
 
 # --- Guardia de seguridad: jamás truncar una BD que no sea de pruebas ---
 _db_name = urlparse(TEST_DATABASE_URL.replace("+asyncpg", "")).path.lstrip("/")
 if "test" not in _db_name.lower():
-    raise RuntimeError(f"TEST_DATABASE_URL debe apuntar a una BD de pruebas (nombre actual: '{_db_name}').")
+    raise RuntimeError(
+        f"TEST_DATABASE_URL debe apuntar a una BD de pruebas (nombre actual: '{_db_name}')."
+    )
 
 # Variables de entorno ANTES de importar la app (el engine y los secretos se leen al importar).
 os.environ.update(
@@ -65,13 +72,13 @@ os.environ.update(
     }
 )
 
-import psycopg  # noqa: E402
-import redis as redis_sync  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+import psycopg
+import redis as redis_sync
+from fastapi.testclient import TestClient
 
-from app.main import app  # noqa: E402
-from app.infrastructure.security.hashing import hash_password  # noqa: E402
-from app.infrastructure.security.jwt_handler import create_access_token, create_token  # noqa: E402
+from app.infrastructure.security.hashing import hash_password
+from app.infrastructure.security.jwt_handler import create_access_token, create_token
+from app.main import app
 
 SYNC_DSN = TEST_DATABASE_URL.replace("postgresql+asyncpg://", "postgresql://")
 API = "/flujopago/gestion-pagos/v1"
@@ -104,38 +111,51 @@ class DB:
 
     def execute(self, sql: str, params: dict | tuple | None = None) -> None:
         with self._conn() as c:
-            c.execute(sql, params)
+            c.execute(cast(Any, sql), params)
 
     def one(self, sql: str, params: dict | tuple | None = None) -> dict | None:
         with self._conn() as c:
-            cur = c.execute(sql, params)
+            cur = c.execute(cast(Any, sql), params)
             row = cur.fetchone()
-            if row is None:
+            if row is None or cur.description is None:
                 return None
             return dict(zip([d.name for d in cur.description], row))
 
     def all(self, sql: str, params: dict | tuple | None = None) -> list[dict]:
         with self._conn() as c:
-            cur = c.execute(sql, params)
+            cur = c.execute(cast(Any, sql), params)
+            if cur.description is None:
+                return []
             cols = [d.name for d in cur.description]
             return [dict(zip(cols, r)) for r in cur.fetchall()]
 
     def scalar(self, sql: str, params: dict | tuple | None = None):
         with self._conn() as c:
-            row = c.execute(sql, params).fetchone()
+            row = c.execute(cast(Any, sql), params).fetchone()
             return row[0] if row else None
 
-    def count(self, table: str, where: str = "TRUE", params: dict | tuple | None = None) -> int:
-        return self.scalar(f"SELECT COUNT(*) FROM {table} WHERE {where}", params)
+    def count(
+        self, table: str, where: str = "TRUE", params: dict | tuple | None = None
+    ) -> int:
+        return int(
+            self.scalar(f"SELECT COUNT(*) FROM {table} WHERE {where}", params) or 0
+        )
 
     # ---- fábricas de datos ----
     def insert(self, table: str, values: dict) -> int:
         cols = ", ".join(values)
         ph = ", ".join(f"%({k})s" for k in values)
         with self._conn() as c:
-            return c.execute(f"INSERT INTO {table} ({cols}) VALUES ({ph}) RETURNING id", values).fetchone()[0]
+            row = c.execute(
+                cast(Any, f"INSERT INTO {table} ({cols}) VALUES ({ph}) RETURNING id"),
+                values,
+            ).fetchone()
+            assert row is not None
+            return int(row[0])
 
-    def insert_solicitud(self, table: str = "tabla_todas_solicitudes", **overrides) -> int:
+    def insert_solicitud(
+        self, table: str = "tabla_todas_solicitudes", **overrides
+    ) -> int:
         values = solicitud_row(**overrides)
         if table == "tabla_recepcionados":
             values.setdefault("estado", "RECEPCIONADO")
@@ -191,16 +211,75 @@ class User:
         return f"{self.nombre_1} {self.apellido_1}"
 
 
-ROLES = {"Administrador": 1, "Solicitante": 2, "Aprobador": 3, "Responsable Finanzas": 4}
+ROLES = {
+    "Administrador": 1,
+    "Solicitante": 2,
+    "Aprobador": 3,
+    "Responsable Finanzas": 4,
+}
 
 USERS_SPEC = [
     # key, email, rol, cargo, nombre, apellido, rut, obras
-    ("admin", "admin@flujopago.cl", "Administrador", "Administrador", "adela", "admin", "10000001-1", []),
-    ("ana", "ana@flujopago.cl", "Solicitante", "Analista de personal", "ana", "perez", "10000002-2", ["OBRA NORTE"]),
-    ("beto", "beto@flujopago.cl", "Solicitante", "Analista de personal", "beto", "rojas", "10000003-3", ["OBRA SUR"]),
-    ("rrhh", "rrhh@flujopago.cl", "Aprobador", "Jefe de Recursos Humanos", "rita", "rrhh", "10000004-4", []),
-    ("fin", "fin@flujopago.cl", "Responsable Finanzas", "Jefe de Finanzas", "fede", "finanzas", "10000005-5", []),
-    ("sinobra", "sinobra@flujopago.cl", "Solicitante", "Analista de personal", "sara", "sinobra", "10000006-6", []),
+    (
+        "admin",
+        "admin@flujopago.cl",
+        "Administrador",
+        "Administrador",
+        "adela",
+        "admin",
+        "10000001-1",
+        [],
+    ),
+    (
+        "ana",
+        "ana@flujopago.cl",
+        "Solicitante",
+        "Analista de personal",
+        "ana",
+        "perez",
+        "10000002-2",
+        ["OBRA NORTE"],
+    ),
+    (
+        "beto",
+        "beto@flujopago.cl",
+        "Solicitante",
+        "Analista de personal",
+        "beto",
+        "rojas",
+        "10000003-3",
+        ["OBRA SUR"],
+    ),
+    (
+        "rrhh",
+        "rrhh@flujopago.cl",
+        "Aprobador",
+        "Jefe de Recursos Humanos",
+        "rita",
+        "rrhh",
+        "10000004-4",
+        [],
+    ),
+    (
+        "fin",
+        "fin@flujopago.cl",
+        "Responsable Finanzas",
+        "Jefe de Finanzas",
+        "fede",
+        "finanzas",
+        "10000005-5",
+        [],
+    ),
+    (
+        "sinobra",
+        "sinobra@flujopago.cl",
+        "Solicitante",
+        "Analista de personal",
+        "sara",
+        "sinobra",
+        "10000006-6",
+        [],
+    ),
 ]
 OBRAS = {"OBRA NORTE": 1, "OBRA SUR": 2}
 
@@ -226,7 +305,8 @@ def client():
 def redis_client():
     r = redis_sync.Redis.from_url(TEST_REDIS_URL, decode_responses=True)
     yield r
-    r.close()
+    if r is not None:
+        r.close()
 
 
 def _snapshot_files() -> set[Path]:
@@ -247,7 +327,9 @@ def isolated_state(client, db, redis_client, password_hash, monkeypatch):
     db.execute(f"TRUNCATE {', '.join(APP_TABLES)} RESTART IDENTITY CASCADE")
     for nombre, rid in ROLES.items():
         db.execute("INSERT INTO roles (id, nombre) VALUES (%s, %s)", (rid, nombre))
-    db.execute("INSERT INTO empresas (empresa, codigo) VALUES ('ANDES', '1001000'), ('CORDILLERA', '2001000')")
+    db.execute(
+        "INSERT INTO empresas (empresa, codigo) VALUES ('ANDES', '1001000'), ('CORDILLERA', '2001000')"
+    )
     db.execute(
         "INSERT INTO procesos (nombre, proceso, cuenta_objeto, auxiliar, estado) "
         "VALUES ('REMUNERACIONES', 'PROCESO REMUNERACIONES', '211310', '0010', 'ACTIVO')"
@@ -263,14 +345,24 @@ def isolated_state(client, db, redis_client, password_hash, monkeypatch):
         uid = db.insert(
             "usuarios",
             {
-                "cargo": cargo, "nombre_1": n1, "apellido_1": a1, "email": email,
-                "hashed_password": password_hash, "rol_id": ROLES[rol], "rut": rut,
-                "mfa_enabled": False, "must_change_password": False,
-                "created_at": datetime.utcnow(), "updated_at": datetime.utcnow(),
+                "cargo": cargo,
+                "nombre_1": n1,
+                "apellido_1": a1,
+                "email": email,
+                "hashed_password": password_hash,
+                "rol_id": ROLES[rol],
+                "rut": rut,
+                "mfa_enabled": False,
+                "must_change_password": False,
+                "created_at": datetime.utcnow(),
+                "updated_at": datetime.utcnow(),
             },
         )
         for o in obras:
-            db.execute("INSERT INTO usuarios_obras (usuario_id, obra_id) VALUES (%s, %s)", (uid, OBRAS[o]))
+            db.execute(
+                "INSERT INTO usuarios_obras (usuario_id, obra_id) VALUES (%s, %s)",
+                (uid, OBRAS[o]),
+            )
     # 2) Redis
     redis_client.flushdb()
     # 3) Cookies
@@ -282,8 +374,12 @@ def isolated_state(client, db, redis_client, password_hash, monkeypatch):
         sent.append({"to": to_email, "subject": subject, "html": html_content})
         return True
 
-    monkeypatch.setattr("app.infrastructure.mailing.email_service.send_email_async", fake_send)
-    monkeypatch.setattr("app.interfaces.api.routers.mfa_routes.send_email_async", fake_send)
+    monkeypatch.setattr(
+        "app.infrastructure.mailing.email_service.send_email_async", fake_send
+    )
+    monkeypatch.setattr(
+        "app.interfaces.api.routers.mfa_routes.send_email_async", fake_send
+    )
     # 5) Archivos
     before = _snapshot_files()
     yield SimpleNamespace(sent_emails=sent)
@@ -306,17 +402,39 @@ def users(db) -> dict[str, User]:
     out = {}
     for key, email, *_ in USERS_SPEC:
         r = by_email[email]
-        out[key] = User(key, r["id"], email, r["rol"], r["rol_id"], r["cargo"], r["nombre_1"], r["apellido_1"], r["rut"])
+        out[key] = User(
+            key,
+            r["id"],
+            email,
+            r["rol"],
+            r["rol_id"],
+            r["cargo"],
+            r["nombre_1"],
+            r["apellido_1"],
+            r["rut"],
+        )
     return out
 
 
-def token_for(user: User, mfa_verified: bool = True, remember_device: bool = False) -> str:
+def token_for(
+    user: User, mfa_verified: bool = True, remember_device: bool = False
+) -> str:
     """Token emitido por la función REAL de la app (mismos claims que /login)."""
     u = SimpleNamespace(
-        id=user.id, email=user.email, nombre_1=user.nombre_1, nombres_2=None, apellido_1=user.apellido_1,
-        apellido_2=None, rol_id=user.rol_id, rut=user.rut, rol=SimpleNamespace(nombre=user.rol), cargo=user.cargo,
+        id=user.id,
+        email=user.email,
+        nombre_1=user.nombre_1,
+        nombres_2=None,
+        apellido_1=user.apellido_1,
+        apellido_2=None,
+        rol_id=user.rol_id,
+        rut=user.rut,
+        rol=SimpleNamespace(nombre=user.rol),
+        cargo=user.cargo,
     )
-    return create_access_token(u, remember_device=remember_device, mfa_verified=mfa_verified)
+    return create_access_token(
+        u, remember_device=remember_device, mfa_verified=mfa_verified
+    )
 
 
 def auth(user: User, **kw) -> dict:
@@ -341,11 +459,16 @@ def make_pdf_bytes(pages: int = 1) -> bytes:
 
 
 def expired_token(user: User) -> str:
-    claims = {"sub": str(user.id), "email": user.email, "rol_nombre": user.rol, "mfa_verified": True}
+    claims = {
+        "sub": str(user.id),
+        "email": user.email,
+        "rol_nombre": user.rol,
+        "mfa_verified": True,
+    }
     return create_token(claims, -10)
 
 
-def data_of(resp) -> object:
+def data_of(resp) -> Any:
     """Extrae `data` del sobre estándar {status, code, data,...} que agrega ResponseWrapperMiddleware."""
     body = resp.json()
     return body.get("data", body) if isinstance(body, dict) else body

@@ -1,9 +1,9 @@
 # schemas.py
-from pydantic import BaseModel, ConfigDict
-from datetime import datetime, date
-from pydantic import Field
-
+from datetime import date, datetime
 from enum import Enum
+
+from pydantic import BaseModel, ConfigDict, Field
+
 
 class EstadoSolicitud(str, Enum):
     esperando = "ESPERANDO"
@@ -14,6 +14,7 @@ class EstadoSolicitud(str, Enum):
     aprobado_Finanzas = "APROBADO FINANZAS"
     recepcionado = "RECEPCIONADO"
     pagado = "PAGADO"
+
 
 class Meses_validos(str, Enum):
     enero = "ENERO"
@@ -27,14 +28,16 @@ class Meses_validos(str, Enum):
     septiembre = "SEPTIEMBRE"
     octubre = "OCTUBRE"
     noviembre = "NOVIEMBRE"
-    diciembre = "DICIEMBRE" 
+    diciembre = "DICIEMBRE"
+
 
 class Forma_Pago(str, Enum):
     deposito = "DEPOSITO"
     vale_vista = "VALE VISTA"
-    deposito_y_vale_vista = "DEPOSITO Y VALE VISTA" 
-    devolucion_vale_vista = "DEVOLUCION - VALE VISTA" 
+    deposito_y_vale_vista = "DEPOSITO Y VALE VISTA"
+    devolucion_vale_vista = "DEVOLUCION - VALE VISTA"
     devolucion_deposito = "DEVOLUCION - DEPOSITO"
+
 
 class Estado_solicitud(str, Enum):
     mis_solicitudes = "Mis Solicitudes"
@@ -43,7 +46,9 @@ class Estado_solicitud(str, Enum):
 
 # DTO para crear (input)
 class HistoricoIn(BaseModel):
-    usuario_id: int | None = Field(None, description="ID del usuario dueño de la solicitud")
+    usuario_id: int | None = Field(
+        None, description="ID del usuario dueño de la solicitud"
+    )
     solicitante: str
     fecha_emision: date
     fecha_solicitud: date
@@ -55,7 +60,7 @@ class HistoricoIn(BaseModel):
     estado: EstadoSolicitud = EstadoSolicitud.esperando
     reviso: str
     mes_de_proceso: Meses_validos
-    anio: int = Field(gt=2020, description="El año debe ser mayor a 2020") 
+    anio: int = Field(gt=2020, description="El año debe ser mayor a 2020")
     cuenta_contable: str
     auxiliar: str
     fecha_de_pago: date
@@ -63,28 +68,28 @@ class HistoricoIn(BaseModel):
     glosa: str | None = None
     observaciones: str | None = None
     observaciones_devolucion: str | None = None
-    
+
     # Campos para múltiples folios
     folio_uno: str | None = None
     monto_por_folio_uno: float | None = None
     pdf_folio_uno: str | None = None
     forma_pago_folio_uno: Forma_Pago | None = None
-    
+
     folio_dos: str | None = None
     monto_por_folio_dos: float | None = None
     pdf_folio_dos: str | None = None
     forma_pago_folio_dos: Forma_Pago | None = None
-    
+
     folio_tres: str | None = None
     monto_por_folio_tres: float | None = None
     pdf_folio_tres: str | None = None
     forma_pago_folio_tres: Forma_Pago | None = None
-    
+
     folio_cuatro: str | None = None
     monto_por_folio_cuatro: float | None = None
     pdf_folio_cuatro: str | None = None
     forma_pago_folio_cuatro: Forma_Pago | None = None
-    
+
     folio_cinco: str | None = None
     monto_por_folio_cinco: float | None = None
     pdf_folio_cinco: str | None = None
@@ -122,22 +127,22 @@ class HistoricoUpdate(BaseModel):
     monto_por_folio_uno: float | None = None
     pdf_folio_uno: str | None = None
     forma_pago_folio_uno: Forma_Pago | None = None
-    
+
     folio_dos: str | None = None
     monto_por_folio_dos: float | None = None
     pdf_folio_dos: str | None = None
     forma_pago_folio_dos: Forma_Pago | None = None
-    
+
     folio_tres: str | None = None
     monto_por_folio_tres: float | None = None
     pdf_folio_tres: str | None = None
     forma_pago_folio_tres: Forma_Pago | None = None
-    
+
     folio_cuatro: str | None = None
     monto_por_folio_cuatro: float | None = None
     pdf_folio_cuatro: str | None = None
     forma_pago_folio_cuatro: Forma_Pago | None = None
-    
+
     folio_cinco: str | None = None
     monto_por_folio_cinco: float | None = None
     pdf_folio_cinco: str | None = None
@@ -147,6 +152,7 @@ class HistoricoUpdate(BaseModel):
 
     pdf_firmado: str | None = None
     pdf_registro_autorizacion: str | None = None
+
 
 # DTO para devolver datos (output)
 class HistoricoOut(BaseModel):
@@ -176,28 +182,28 @@ class HistoricoOut(BaseModel):
     glosa: str | None
     observaciones: str | None
     observaciones_devolucion: str | None
-    
+
     # Campos para múltiples folios
     folio_uno: str | None = None
     monto_por_folio_uno: float | None = None
     pdf_folio_uno: str | None = None
     forma_pago_folio_uno: Forma_Pago | None = None
-    
+
     folio_dos: str | None = None
     monto_por_folio_dos: float | None = None
     pdf_folio_dos: str | None = None
     forma_pago_folio_dos: Forma_Pago | None = None
-    
+
     folio_tres: str | None = None
     monto_por_folio_tres: float | None = None
     pdf_folio_tres: str | None = None
     forma_pago_folio_tres: Forma_Pago | None = None
-    
+
     folio_cuatro: str | None = None
     monto_por_folio_cuatro: float | None = None
     pdf_folio_cuatro: str | None = None
     forma_pago_folio_cuatro: Forma_Pago | None = None
-    
+
     folio_cinco: str | None = None
     monto_por_folio_cinco: float | None = None
     pdf_folio_cinco: str | None = None

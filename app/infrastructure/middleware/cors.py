@@ -1,12 +1,18 @@
 # cors.py
 import os
+
 from fastapi.middleware.cors import CORSMiddleware
+
 
 class CustomCORSMiddleware(CORSMiddleware):
     def __init__(self, app):
         allowed_origins_env = os.getenv("CORS_ALLOWED_ORIGINS", "")
         if allowed_origins_env:
-            allow_origins = [origin.strip() for origin in allowed_origins_env.split(",") if origin.strip()]
+            allow_origins = [
+                origin.strip()
+                for origin in allowed_origins_env.split(",")
+                if origin.strip()
+            ]
         else:
             allow_origins = [
                 "http://localhost:8000",

@@ -19,7 +19,8 @@ Es una plataforma de gestión de pagos para un grupo de empresas (en los datos d
 [![Redis](https://img.shields.io/badge/Redis-7-DC382D?style=flat-square&logo=redis&logoColor=white)](https://redis.io/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![2FA](https://img.shields.io/badge/2FA-TOTP%20%2B%20correo-2F7D55?style=flat-square)](#-seguridad)
-[![Pruebas](https://img.shields.io/badge/pruebas-307%20casos-2F7D55?style=flat-square)](#-calidad-y-pruebas)
+[![Pruebas](https://img.shields.io/badge/pruebas-575%20casos-2F7D55?style=flat-square)](#-calidad-y-pruebas)
+[![Calidad](https://img.shields.io/badge/Pyright%200%20·%20Pylint%2010%2F10-2F7D55?style=flat-square)](#-calidad-y-pruebas)
 [![Playwright](https://img.shields.io/badge/E2E-Playwright%201.65-2EAD33?style=flat-square&logo=playwright&logoColor=white)](https://playwright.dev/)
 [![Licencia](https://img.shields.io/badge/licencia-propietaria-6C7A89?style=flat-square)](#-limitaciones-conocidas-y-próximos-pasos)
 
@@ -117,13 +118,14 @@ Es una plataforma de gestión de pagos para un grupo de empresas (en los datos d
 | Exportación | xlsx-js-style 1.2 | Reportes Excel con formato, cargado solo al exportar |
 | Backend | Python 3.11 · FastAPI 0.104.1 · Uvicorn 0.24 | API REST y servidor ASGI |
 | Validación | Pydantic 2.5 | DTO de entrada y salida |
-| Persistencia | PostgreSQL 16 · SQLAlchemy 2.0.23 (async) · asyncpg 0.29 | Base de datos y ORM asíncrono |
+| Persistencia | PostgreSQL 16 · SQLAlchemy 2.0.23 (async, `DeclarativeBase` / `Mapped`) · asyncpg 0.29 | Base de datos y ORM asíncrono tipado |
 | Sesiones y límites | Redis 7 · redis-py 5.0.1 | Bloqueo por intentos, OTP por correo, estado temporal de 2FA |
 | Seguridad | PyJWT 2.10.1 · argon2-cffi 23.1 · pyotp 2.9 · cryptography 42.0.5 | Tokens, hashing, TOTP y cifrado |
 | Documentos | pikepdf 8.11.2 | Optimización de PDF |
 | Correo | aiosmtplib 3.0.1 · premailer 3.10 | Envío asíncrono de códigos y contraseñas temporales |
-| Pruebas | pytest · Vitest 5.1 · Testing Library 16.3 · Playwright 1.65 | Backend, componentes y E2E contra el stack real |
-| Operación | Docker Compose · GitHub Actions | Servicios, respaldo diario y auditoría de dependencias |
+| Calidad y seguridad estática | Pyright · Pylint · Ruff · Bandit · Semgrep · ESLint | Tipado estricto (0 errores), análisis estático (10/10) y escaneo SAST |
+| Pruebas | pytest · Vitest 5.1 · Testing Library 16.3 · Playwright 1.65 | Backend (unitarias + integración real), componentes y E2E |
+| Operación y dependencias | uv (`pyproject.toml` + `uv.lock`) · Docker Compose · GitHub Actions | Gestión reproducible, servicios, respaldo diario y auditoría |
 
 **Competencias técnicas que demuestra**
 
@@ -131,7 +133,7 @@ Es una plataforma de gestión de pagos para un grupo de empresas (en los datos d
 - **Seguridad aplicada**: JWT en cookie `httpOnly`, 2FA obligatorio con tres vías de verificación, Argon2, cifrado Fernet, bloqueo por intentos con Redis, CSP estricta para la SPA y control de roles en el servidor.
 - **Rendimiento**: consultas asíncronas, compresión GZip, PDF optimizados con descarga por *streaming*, división del código por sección y precarga de datos en paralelo.
 - **UX y accesibilidad**: diseño responsive verificado de 320 px a 3840 px, tema oscuro por preferencia del sistema, foco visible por teclado, áreas táctiles de 44 px y ayuda contextual.
-- **Ingeniería de software**: 307 casos de prueba en tres niveles, E2E en 5 perfiles de navegador (incluidos Pixel 7 e iPhone 14), tipado estricto, ESLint y un pipeline diario de auditoría de dependencias.
+- **Ingeniería de software**: más de 575 casos de prueba en tres niveles (unitarias, integración real con PostgreSQL/Redis y E2E en 5 perfiles de navegador, incluidos Pixel 7 e iPhone 14), tipado estricto en todo el stack (TypeScript + Pyright con 0 errores), Pylint 10/10, Bandit sin hallazgos medios/altos, ESLint y un pipeline diario de auditoría de dependencias.
 
 ---
 
@@ -289,7 +291,7 @@ erDiagram
 |---|---|---|---|
 | Docker + Docker Compose | Compose v2 | Levantar PostgreSQL, Redis, la app y el respaldo | ✅ Con Docker |
 | Node.js | 22 (la imagen usa `node:22`) | Compilar el frontend (`frontend/dist`) en el host | ✅ Salvo si solo construyes la imagen |
-| Python | 3.11 | Ejecutar el backend sin Docker | Solo desarrollo local |
+| Python + uv | 3.11 (`.python-version`) | Ejecutar el backend y herramientas de calidad en local (`pyproject.toml` + `uv.lock`) | Solo desarrollo local |
 | PostgreSQL | 16 | Base de datos | Solo desarrollo local |
 | Redis | 7 | Bloqueo por intentos, OTP y 2FA | Solo desarrollo local |
 | Cuenta SMTP | — | Códigos por correo y contraseñas temporales | Recomendado |
@@ -359,9 +361,13 @@ Requiere PostgreSQL 16 y Redis 7 accesibles desde tu equipo, con `DB_HOST` y `RE
 de `docker-compose.yml` no publica su puerto, así que para este modo usa un PostgreSQL local o publica el 5432.
 
 ```bash
-python3.11 -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+# Opción recomendada con uv (crea .venv con Python 3.11 desde pyproject.toml + uv.lock)
+uv sync
+uv run uvicorn app.main:app --reload --port 8000
+
+# Alternativa clásica con venv + pip (Docker y CI siguen usando requirements.txt)
+# python3.11 -m venv .venv && source .venv/bin/activate
+# pip install -r requirements.txt && uvicorn app.main:app --reload --port 8000
 
 # en otra terminal
 cd frontend && npm ci && npm run dev
@@ -475,14 +481,20 @@ reportes completos están en **Reportes**.
 ```bash
 # Backend completo (recomendado): unitarias + integración REAL contra PostgreSQL y Redis efímeros en Docker.
 # No toca la base de datos de desarrollo/producción.
-scripts/run_backend_tests.sh                 # 79 unitarias + ~270 casos de integración
+scripts/run_backend_tests.sh                 # 79 unitarias + 268 integración (4 xfail documentados)
 scripts/run_backend_tests.sh integration     # solo integración (acepta argumentos de pytest)
 
-# Solo unitarias sin Docker (pytest-asyncio es obligatorio: sin él, 44 tests async se omiten en silencio)
-pip install -r requirements.txt -r requirements-dev.txt
-python -m pytest app/tests -q
+# Solo unitarias sin Docker (con uv; pytest-asyncio ya está incluido en el grupo dev)
+uv sync
+uv run pytest app/tests -q
 
-# Frontend: 168 casos en 22 archivos (Vitest + Testing Library), tipos y linter
+# Análisis estático y seguridad en backend
+uv run pyright                               # 0 errores en todo el repositorio
+uv run pylint app/                           # 10.00/10 en app/
+uv run bandit -r app/ -x app/tests -ll       # 0 hallazgos medios/altos
+uv run ruff check app/
+
+# Frontend: 168 casos en 22 archivos (Vitest + Testing Library), tipos, build y linter
 cd frontend
 npm test
 npm run typecheck
@@ -523,6 +535,10 @@ la auditoría de endpoints (hallazgos, correcciones y riesgos pendientes) está 
 ├── scripts/                  Plantilla de respaldo hacia AWS S3
 ├── docs/screenshots/         Capturas de este README (datos ficticios)
 ├── .github/workflows/        Auditoría diaria de dependencias
+├── pyproject.toml            Dependencias (uv), configuración de Pyright y Pylint
+├── uv.lock                   Lockfile reproducible del entorno backend
+├── .python-version           Versión de Python fijada (3.11)
+├── requirements.txt          Dependencias de producción para Docker y CI
 ├── Dockerfile                Imagen multietapa (Node 22 → Python 3.11)
 └── docker-compose.yml        app + PostgreSQL + Redis + respaldo diario
 ```
@@ -591,7 +607,7 @@ Revisa la carpeta de spam y espera un minuto antes de pedir otro (hay un límite
 | No hay recuperación de contraseña por autoservicio ni cambio de contraseña voluntario en la interfaz (la API `/password/change` existe). | Agregar ambos flujos en **Seguridad**. |
 | `docker-compose.yml` expone Redis en el puerto 6379 y el *healthcheck* de PostgreSQL tiene usuario y base fijos. | Quitar el puerto público y usar las variables en el *healthcheck*. |
 | `requirements.txt` incluye `passlib` y `fastapi-limiter`, que no se usan. | Limpiar dependencias (las de prueba ya están en `requirements-dev.txt`). |
-| El backend no tiene linter configurado. | Incorporar Ruff y ejecutarlo en CI junto a las pruebas. |
+| Pyright, Pylint, Ruff, Bandit y Semgrep están configurados en local (`pyproject.toml`), pero aún no se ejecutan en CI. | Integrar `pyright`, `pylint`, `ruff` y `pytest` en un workflow de CI en GitHub Actions. |
 | Sin archivo `LICENSE`. | Agregar el aviso de licencia del proyecto. |
 
 ---

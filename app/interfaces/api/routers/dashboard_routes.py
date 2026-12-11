@@ -1,47 +1,21 @@
-from fastapi import APIRouter, Request, Depends, Response, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
-from pathlib import Path
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.infrastructure.utils.logger_personalizado import setup_logger
-from app.infrastructure.utils.response_wrapper import success_response, error_response
-from app.infrastructure.db.database import get_db
-
-from app.domain.models.tabla_procesos import Procesos
-from app.domain.models.tabla_roles import Roles
-from app.domain.models.tabla_usuarios import Usuarios
-from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
-
-from app.domain.dto.procesosDTO import ProcesosOut, ProcesosIn
-from app.domain.dto.empresasDTO import EmpresasOut, EmpresasIn
-from app.domain.dto.rolesDTO import RolesOut, RolesIn
-from app.domain.dto.usuariosDTO import UsuariosOut, UsuariosIn
-from app.domain.dto.procesos_auxiliaresDTO import (
-    ProcesosAuxiliaresOut,
-    ProcesosAuxiliaresIn,
-)
 from app.domain.dto.LoginDTO import LoginIn
-
-from app.domain.services.usuario_service import crear_usuario_service
-from app.domain.services.procesos_service import crear_proceso_service
-from app.domain.services.proceso_auxiliares_service import (
-    crear_proceso_auxiliar_service,
-)
-from app.domain.services.empresa_service import crear_empresa_service
-
-
+from app.infrastructure.db.database import get_db
 from app.infrastructure.security.auth import login_service
-from app.infrastructure.security.jwt_handler import verify_token
-from app.infrastructure.security.auth_token_roles import get_current_user, require_admin
-from app.infrastructure.security.jwt_handler import ACCESS_TOKEN_EXPIRE
-from app.interfaces.api.routers.spa_routes import spa_redirect
+from app.infrastructure.security.auth_token_roles import get_current_user
+from app.infrastructure.security.jwt_handler import ACCESS_TOKEN_EXPIRE, verify_token
 from app.infrastructure.security.redis_service import (
-    is_login_locked,
+    clear_login_attempts,
     increment_login_attempts,
-    clear_login_attempts
+    is_login_locked,
 )
-
+from app.infrastructure.utils.logger_personalizado import setup_logger
+from app.infrastructure.utils.response_wrapper import error_response, success_response
+from app.interfaces.api.routers.spa_routes import spa_redirect
 
 logger = setup_logger("DASHBOARD ROUTES")
 
@@ -74,11 +48,13 @@ async def login(
                 return error_response(
                     "Demasiados intentos fallidos. Intente nuevamente en 15 minutos.",
                     request=request,
-                    status_code=429
+                    status_code=429,
                 )
 
         logger.info(f"Login iniciado por usuario: {data.email}")
-        tokens = await login_service(data.email, data.password, session, remember_device=data.remember_device)
+        tokens = await login_service(
+            data.email, data.password, session, remember_device=data.remember_device
+        )
 
         # Limpiar intentos fallidos si es exitoso
         if data.email:
@@ -94,12 +70,21 @@ async def login(
         mfa_verified = False
         if trusted_device_jwt:
             try:
-                import jwt
-                from app.infrastructure.security.jwt_handler import SECRET_KEY, ALGORITHM
-                from app.domain.models.tabla_dispositivos_confianza import DispositivosConfianza
                 from datetime import datetime
 
-                cookie_payload = jwt.decode(trusted_device_jwt, SECRET_KEY, algorithms=[ALGORITHM])
+                import jwt
+
+                from app.domain.models.tabla_dispositivos_confianza import (
+                    DispositivosConfianza,
+                )
+                from app.infrastructure.security.jwt_handler import (
+                    ALGORITHM,
+                    SECRET_KEY,
+                )
+
+                cookie_payload = jwt.decode(
+                    trusted_device_jwt, SECRET_KEY, algorithms=[ALGORITHM]
+                )
                 cookie_user_id = int(cookie_payload.get("sub"))
                 device_uuid = cookie_payload.get("jti")
 
@@ -107,7 +92,7 @@ async def login(
                     result = await session.execute(
                         select(DispositivosConfianza).where(
                             DispositivosConfianza.device_token == device_uuid,
-                            DispositivosConfianza.usuario_id == cookie_user_id
+                            DispositivosConfianza.usuario_id == cookie_user_id,
                         )
                     )
                     db_device = result.scalar_one_or_none()
@@ -115,18 +100,21 @@ async def login(
                         mfa_verified = True
                         db_device.last_used_at = datetime.utcnow()
                         await session.commit()
-                        logger.info(f"Bypass de 2FA exitoso para usuario {data.email} en dispositivo confiado: {db_device.device_name}")
+                        logger.info(
+                            f"Bypass de 2FA exitoso para usuario {data.email} en dispositivo confiado: {db_device.device_name}"
+                        )
             except Exception as e:
                 logger.warning(f"No se pudo verificar el dispositivo de confianza: {e}")
 
         if mfa_verified:
             # Re-generar token con claim mfa_verified = True
             from app.infrastructure.security.jwt_handler import create_token
+
             payload = token_decodificado.copy()
             payload.pop("exp", None)
             payload["mfa_verified"] = True
             tokens["access_token"] = create_token(payload, ACCESS_TOKEN_EXPIRE)
-            
+
             # Recargar token_decodificado para el log
             token_decodificado = verify_token(tokens["access_token"])
             logger.info("Token actualizado con bypass 2FA.")
@@ -171,11 +159,15 @@ async def login(
         response.status_code = 500
         logger.error(f"ERROR LOGIN INESPERADO: {type(e).__name__}: {e}")
         # AUDITORÍA H-27: antes se devolvía str(e) al cliente (credenciales/hosts de BD en el mensaje).
-        return error_response("Error interno durante el login", request=request, status_code=500)
+        return error_response(
+            "Error interno durante el login", request=request, status_code=500
+        )
 
 
 @router.post("/logout", tags=["Auth"])
-async def logout(request: Request, response: Response, session: AsyncSession = Depends(get_db)):
+async def logout(
+    request: Request, response: Response, session: AsyncSession = Depends(get_db)
+):
     # NOTA: El dispositivo de confianza NO se elimina de la base de datos al hacer logout.
     # El dispositivo "confiar por 30 días" debe persistir entre sesiones. Solo se elimina si:
     # - Expira naturalmente (30 días)
@@ -184,26 +176,34 @@ async def logout(request: Request, response: Response, session: AsyncSession = D
     trusted_device_jwt = request.cookies.get("trusted_device")
     if trusted_device_jwt:
         try:
-            import jwt
-            from app.infrastructure.security.jwt_handler import SECRET_KEY, ALGORITHM
-            from app.domain.models.tabla_dispositivos_confianza import DispositivosConfianza
             from datetime import datetime
 
-            cookie_payload = jwt.decode(trusted_device_jwt, SECRET_KEY, algorithms=[ALGORITHM])
+            import jwt
+
+            from app.domain.models.tabla_dispositivos_confianza import (
+                DispositivosConfianza,
+            )
+            from app.infrastructure.security.jwt_handler import ALGORITHM, SECRET_KEY
+
+            cookie_payload = jwt.decode(
+                trusted_device_jwt, SECRET_KEY, algorithms=[ALGORITHM]
+            )
             device_uuid = cookie_payload.get("jti")
             cookie_user_id = int(cookie_payload.get("sub"))
 
             result = await session.execute(
                 select(DispositivosConfianza).where(
                     DispositivosConfianza.device_token == device_uuid,
-                    DispositivosConfianza.usuario_id == cookie_user_id
+                    DispositivosConfianza.usuario_id == cookie_user_id,
                 )
             )
             db_device = result.scalar_one_or_none()
             if db_device:
                 db_device.last_used_at = datetime.utcnow()
                 await session.commit()
-                logger.info(f"Sesión cerrada. Dispositivo de confianza {db_device.device_name} conservado (expira: {db_device.expires_at}).")
+                logger.info(
+                    f"Sesión cerrada. Dispositivo de confianza {db_device.device_name} conservado (expira: {db_device.expires_at})."
+                )
         except Exception as e:
             logger.warning(f"No se pudo actualizar el dispositivo en logout: {e}")
 
@@ -219,7 +219,8 @@ async def logout(request: Request, response: Response, session: AsyncSession = D
     logout_response.delete_cookie(
         key="access_token",
         httponly=True,
-        secure=request.url.scheme == "https",  # mismo atributo con que se emitió la cookie en /login
+        secure=request.url.scheme
+        == "https",  # mismo atributo con que se emitió la cookie en /login
         samesite="lax",
     )
     return logout_response
@@ -231,6 +232,7 @@ async def logout(request: Request, response: Response, session: AsyncSession = D
 # correos ni las redirecciones de ErrorMiddleware/MFAMiddleware: todas redirigen a la SPA,
 # que valida la sesión (GET /session) y resuelve el paso pendiente (cambio de contraseña / 2FA).
 # ============================================================================
+
 
 @router.get("/login", include_in_schema=False)
 async def login_page(request: Request):

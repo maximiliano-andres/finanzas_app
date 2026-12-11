@@ -1,19 +1,17 @@
 import os
-from typing import AsyncGenerator, Optional
-from dotenv import load_dotenv
+from collections.abc import AsyncGenerator
 
-from sqlalchemy.ext.asyncio import (
-    AsyncSession,
-    AsyncEngine,
-    create_async_engine,
-    async_sessionmaker,
-)
-from sqlalchemy.orm import declarative_base
-from sqlalchemy.pool import NullPool
+from dotenv import load_dotenv
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+from sqlalchemy.orm import DeclarativeBase
 
 from app.infrastructure.utils.logger_personalizado import setup_logger
-from app.infrastructure.security.auth_token_roles import get_current_user
 
 logger = setup_logger("DATABASE")
 
@@ -30,15 +28,17 @@ DEFAULT_DB_NAME = os.getenv("DB_NAME", "flujopago_db")
 # Si tu contraseña contiene caracteres especiales, pásala URL-encoded en DATABASE_URL
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    f"postgresql+asyncpg://{DEFAULT_DB_USER}:{DEFAULT_DB_PASS}@{DEFAULT_DB_HOST}:{DEFAULT_DB_PORT}/{DEFAULT_DB_NAME}"
+    f"postgresql+asyncpg://{DEFAULT_DB_USER}:{DEFAULT_DB_PASS}@{DEFAULT_DB_HOST}:{DEFAULT_DB_PORT}/{DEFAULT_DB_NAME}",
 )
+
 
 # Pool config desde env (fallbacks seguros)
 def _env_int(name: str, default: int) -> int:
     try:
-        return int(os.getenv(name, default))
+        return int(os.getenv(name, str(default)))
     except Exception:
         return default
+
 
 DB_POOL_SIZE = _env_int("DB_POOL_SIZE", 5)
 DB_MAX_OVERFLOW = _env_int("DB_MAX_OVERFLOW", 10)
@@ -70,7 +70,8 @@ AsyncSessionLocal = async_sessionmaker(
 )
 
 # Base para los modelos
-Base = declarative_base()
+class Base(DeclarativeBase):
+    pass
 
 
 # ======================================
@@ -104,7 +105,8 @@ async def init_db():
             # Migración de nombre heredado: versiones anteriores llamaban a la tabla del histórico
             # "tabla_historico_<sufijo>". Si existe y la nueva aún no, se renombra conservando los datos.
             # Debe ejecutarse ANTES de create_all (que crearía una tabla nueva vacía).
-            await conn.execute(text("""
+            await conn.execute(
+                text("""
                 DO $$
                 DECLARE heredada TEXT;
                 BEGIN
@@ -117,31 +119,73 @@ async def init_db():
                         END IF;
                     END IF;
                 END $$;
-            """))
+            """)
+            )
 
             # run_sync ejecuta la función sincrónica sobre la conexión adaptada
             await conn.run_sync(Base.metadata.create_all)
-            
+
             # Migración manual para asegurar que las columnas tengan el tamaño correcto
             # SQLAlchemy Base.metadata.create_all no altera tablas existentes.
-            await conn.execute(text("ALTER TABLE empresas ALTER COLUMN empresa TYPE VARCHAR(150)"))
-            await conn.execute(text("ALTER TABLE empresas ALTER COLUMN codigo TYPE VARCHAR(20)"))
+            await conn.execute(
+                text("ALTER TABLE empresas ALTER COLUMN empresa TYPE VARCHAR(150)")
+            )
+            await conn.execute(
+                text("ALTER TABLE empresas ALTER COLUMN codigo TYPE VARCHAR(20)")
+            )
 
             # Migración para agregar usuario_id si falta (Errores 500)
-            await conn.execute(text("ALTER TABLE tabla_todas_solicitudes ADD COLUMN IF NOT EXISTS usuario_id BIGINT"))
-            await conn.execute(text("ALTER TABLE tabla_recepcionados ADD COLUMN IF NOT EXISTS usuario_id BIGINT"))
-            await conn.execute(text("ALTER TABLE tabla_historico ADD COLUMN IF NOT EXISTS usuario_id BIGINT"))
+            await conn.execute(
+                text(
+                    "ALTER TABLE tabla_todas_solicitudes ADD COLUMN IF NOT EXISTS usuario_id BIGINT"
+                )
+            )
+            await conn.execute(
+                text(
+                    "ALTER TABLE tabla_recepcionados ADD COLUMN IF NOT EXISTS usuario_id BIGINT"
+                )
+            )
+            await conn.execute(
+                text(
+                    "ALTER TABLE tabla_historico ADD COLUMN IF NOT EXISTS usuario_id BIGINT"
+                )
+            )
 
             # Migraciones 2FA Empresarial
-            await conn.execute(text("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS mfa_enabled BOOLEAN NOT NULL DEFAULT FALSE"))
-            await conn.execute(text("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS mfa_secret_encrypted TEXT"))
-            await conn.execute(text("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS mfa_backup_codes TEXT"))
-            await conn.execute(text("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS mfa_verified_at TIMESTAMP WITHOUT TIME ZONE"))
-            await conn.execute(text("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE"))
-            await conn.execute(text("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMP WITHOUT TIME ZONE"))
+            await conn.execute(
+                text(
+                    "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS mfa_enabled BOOLEAN NOT NULL DEFAULT FALSE"
+                )
+            )
+            await conn.execute(
+                text(
+                    "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS mfa_secret_encrypted TEXT"
+                )
+            )
+            await conn.execute(
+                text(
+                    "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS mfa_backup_codes TEXT"
+                )
+            )
+            await conn.execute(
+                text(
+                    "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS mfa_verified_at TIMESTAMP WITHOUT TIME ZONE"
+                )
+            )
+            await conn.execute(
+                text(
+                    "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS must_change_password BOOLEAN NOT NULL DEFAULT FALSE"
+                )
+            )
+            await conn.execute(
+                text(
+                    "ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMP WITHOUT TIME ZONE"
+                )
+            )
 
             # Migraciones para Dispositivos de Confianza
-            await conn.execute(text("""
+            await conn.execute(
+                text("""
                 CREATE TABLE IF NOT EXISTS dispositivos_confianza (
                     id BIGSERIAL PRIMARY KEY,
                     usuario_id BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
@@ -151,17 +195,28 @@ async def init_db():
                     expires_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
                     last_used_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
                 )
-            """))
-            await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_dispositivos_confianza_device_token ON dispositivos_confianza (device_token)"))
-            await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_dispositivos_confianza_usuario_id ON dispositivos_confianza (usuario_id)"))
+            """)
+            )
+            await conn.execute(
+                text(
+                    "CREATE INDEX IF NOT EXISTS ix_dispositivos_confianza_device_token ON dispositivos_confianza (device_token)"
+                )
+            )
+            await conn.execute(
+                text(
+                    "CREATE INDEX IF NOT EXISTS ix_dispositivos_confianza_usuario_id ON dispositivos_confianza (usuario_id)"
+                )
+            )
 
             # Tabla de control de inicialización de la base de datos
-            await conn.execute(text("""
+            await conn.execute(
+                text("""
                 CREATE TABLE IF NOT EXISTS db_initialization_log (
                     key VARCHAR(50) PRIMARY KEY,
                     initialized_at TIMESTAMP WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
                 )
-            """))
+            """)
+            )
 
         logger.info("=" * 50)
         logger.info("Base de datos inicializada correctamente".center(50))
