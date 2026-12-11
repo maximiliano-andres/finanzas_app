@@ -16,6 +16,7 @@ y que las credenciales de prueba sean válidas.
 
 import sys
 import time
+
 import requests
 
 # ─── Configuración ────────────────────────────────────────────────────────────
@@ -82,7 +83,8 @@ def get_totp_code():
 
 def decode_jwt_claim(token: str, claim: str):
     try:
-        import base64, json
+        import base64
+        import json
 
         parts = token.split(".")
         if len(parts) != 3:

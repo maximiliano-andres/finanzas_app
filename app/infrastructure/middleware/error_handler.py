@@ -3,9 +3,8 @@ Gestor centralizado de errores HTTP y excepciones personalizadas.
 Maneja todos los tipos de errores comunes y los mapea a templates HTML.
 """
 
-from typing import Dict, Optional, Tuple
-from enum import IntEnum
 from dataclasses import dataclass
+from enum import IntEnum
 
 
 class ErrorCode(IntEnum):
@@ -38,7 +37,7 @@ class ErrorHandler:
     """
 
     # Mapeo de códigos HTTP a configuraciones
-    ERROR_MAPPINGS: Dict[int, ErrorConfig] = {
+    ERROR_MAPPINGS: dict[int, ErrorConfig] = {
         ErrorCode.UNAUTHORIZED: ErrorConfig(
             status_code=401,
             template="error_401.html",
@@ -72,7 +71,7 @@ class ErrorHandler:
     }
 
     # Mapeo de excepciones a códigos de error
-    EXCEPTION_MAPPINGS: Dict[type, int] = {
+    EXCEPTION_MAPPINGS: dict[type, int] = {
         ValueError: ErrorCode.UNPROCESSABLE_ENTITY,
         PermissionError: ErrorCode.FORBIDDEN,
         FileNotFoundError: ErrorCode.NOT_FOUND,
@@ -80,7 +79,7 @@ class ErrorHandler:
     }
 
     # Mapeo de palabras clave en excepciones a códigos de error
-    EXCEPTION_KEYWORDS: Dict[str, int] = {
+    EXCEPTION_KEYWORDS: dict[str, int] = {
         "no existe": ErrorCode.NOT_FOUND,
         "not found": ErrorCode.NOT_FOUND,
         "duplicado": ErrorCode.UNPROCESSABLE_ENTITY,
@@ -97,7 +96,7 @@ class ErrorHandler:
     }
 
     @classmethod
-    def get_error_config(cls, status_code: int) -> Optional[ErrorConfig]:
+    def get_error_config(cls, status_code: int) -> ErrorConfig | None:
         """Obtiene la configuración de error para un código HTTP"""
         return cls.ERROR_MAPPINGS.get(status_code)
 
@@ -129,7 +128,7 @@ class ErrorHandler:
         return ErrorCode.INTERNAL_SERVER_ERROR
 
     @classmethod
-    def get_error_info(cls, status_code: int) -> Tuple[str, str, str]:
+    def get_error_info(cls, status_code: int) -> tuple[str, str, str]:
         """
         Obtiene (template, titulo, descripción) para un código de error.
         Retorna valores por defecto si el código no está mapeado.

@@ -3,12 +3,13 @@ Rutas para consultar el histórico de solicitudes
 Permite ver todos los cambios de estado registrados para una solicitud
 """
 
-from fastapi import APIRouter, Request, Depends, HTTPException
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
-from app.infrastructure.db.database import get_db
-from app.domain.models.tabla_historico import TablaHistorico
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.domain.dto.historicoDTO import HistoricoOut
+from app.domain.models.tabla_historico import TablaHistorico
+from app.infrastructure.db.database import get_db
 from app.infrastructure.security.auth_token_roles import get_current_user
 from app.infrastructure.utils.logger_personalizado import setup_logger
 
@@ -23,9 +24,10 @@ async def _condiciones_alcance(current_user: dict, session: AsyncSession) -> lis
     alta visibilidad; el resto solo ve sus registros (usuario_id o nombre) dentro de sus obras asignadas.
     AUDITORÍA H-05b: /estado, /solicitante y /estadisticas no lo aplicaban y exponían el histórico completo.
     """
-    from sqlalchemy import or_, and_, false
-    from app.domain.models.tabla_usuarios_obras import UsuariosObras
+    from sqlalchemy import and_, false, or_
+
     from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
+    from app.domain.models.tabla_usuarios_obras import UsuariosObras
 
     role = current_user.get("rol_nombre")
     cargo = current_user.get("cargo")
@@ -99,8 +101,9 @@ async def obtener_historico_solicitud(
             "Jefe de Finanzas",
         ]:
             from sqlalchemy import or_
-            from app.domain.models.tabla_usuarios_obras import UsuariosObras
+
             from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
+            from app.domain.models.tabla_usuarios_obras import UsuariosObras
 
             obras_usuario = await session.execute(
                 select(ProcesosAuxiliares.detalle)
@@ -136,10 +139,10 @@ async def obtener_historico_solicitud(
 
     except Exception as e:
         logger.error(
-            f"Error al obtener histórico de solicitud {id_solicitud}: {str(e)}"
+            f"Error al obtener histórico de solicitud {id_solicitud}: {e!s}"
         )
         raise HTTPException(
-            status_code=500, detail=f"Error al obtener histórico: {str(e)}"
+            status_code=500, detail=f"Error al obtener histórico: {e!s}"
         )
 
 
@@ -191,8 +194,9 @@ async def obtener_todo_historico(
         "Jefe de Finanzas",
     ]:
         from sqlalchemy import or_
-        from app.domain.models.tabla_usuarios_obras import UsuariosObras
+
         from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
+        from app.domain.models.tabla_usuarios_obras import UsuariosObras
 
         obras_usuario = await session.execute(
             select(ProcesosAuxiliares.detalle)
@@ -304,9 +308,9 @@ async def obtener_historico_por_estado(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error al obtener histórico por estado: {str(e)}")
+        logger.error(f"Error al obtener histórico por estado: {e!s}")
         raise HTTPException(
-            status_code=500, detail=f"Error al obtener histórico: {str(e)}"
+            status_code=500, detail=f"Error al obtener histórico: {e!s}"
         )
 
 
@@ -356,9 +360,9 @@ async def obtener_historico_por_solicitante(
         return historicos
 
     except Exception as e:
-        logger.error(f"Error al obtener histórico por solicitante: {str(e)}")
+        logger.error(f"Error al obtener histórico por solicitante: {e!s}")
         raise HTTPException(
-            status_code=500, detail=f"Error al obtener histórico: {str(e)}"
+            status_code=500, detail=f"Error al obtener histórico: {e!s}"
         )
 
 
@@ -452,7 +456,7 @@ async def obtener_estadisticas_historico(
         return estadisticas
 
     except Exception as e:
-        logger.error(f"Error al obtener estadísticas: {str(e)}")
+        logger.error(f"Error al obtener estadísticas: {e!s}")
         raise HTTPException(
-            status_code=500, detail=f"Error al obtener estadísticas: {str(e)}"
+            status_code=500, detail=f"Error al obtener estadísticas: {e!s}"
         )

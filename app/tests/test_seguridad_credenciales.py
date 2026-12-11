@@ -7,13 +7,14 @@ Tests para la funcionalidad de seguridad de credenciales:
 - Aislamiento de fallos de SMTP (usuario se crea aunque el correo falle)
 """
 
-import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
 from datetime import datetime
-from app.domain.models.tabla_usuarios import Usuarios
-from app.domain.dto.usuariosDTO import CargosDisponibles
-from app.domain.services.usuario_service import generar_password_temporal
+from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
+from app.domain.dto.usuariosDTO import CargosDisponibles
+from app.domain.models.tabla_usuarios import Usuarios
+from app.domain.services.usuario_service import generar_password_temporal
 
 # ===========================================================================
 # BLOQUE 1: Generación de contraseñas temporales
@@ -140,8 +141,8 @@ async def test_crear_usuario_smtp_falla_pero_usuario_se_crea(mock_db):
     Si el SMTP falla, el usuario debe crearse correctamente en la BD.
     Verificación directa sobre el servicio de dominio.
     """
-    from app.domain.services.usuario_service import crear_usuario_service
     from app.domain.dto.usuariosDTO import UsuariosIn
+    from app.domain.services.usuario_service import crear_usuario_service
 
     data = UsuariosIn(
         cargo=CargosDisponibles.Analista_personal,
@@ -319,6 +320,7 @@ async def test_force_change_endpoint_funciona(client, mock_db):
     funcionando correctamente: deshabilitar must_change_password al cambiar.
     """
     from unittest.mock import patch
+
     from app.infrastructure.security.hashing import hash_password
 
     # Crear usuario con must_change_password=True

@@ -1,4 +1,5 @@
-from sqlalchemy import Column, BigInteger, ForeignKey
+from sqlalchemy import BigInteger, Column, ForeignKey
+
 from app.infrastructure.db.database import Base
 
 

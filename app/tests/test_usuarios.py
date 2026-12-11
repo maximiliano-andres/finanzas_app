@@ -1,8 +1,10 @@
-import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
 from datetime import datetime
-from app.domain.models.tabla_usuarios import Usuarios
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+
 from app.domain.dto.usuariosDTO import CargosDisponibles
+from app.domain.models.tabla_usuarios import Usuarios
 
 
 @pytest.mark.asyncio

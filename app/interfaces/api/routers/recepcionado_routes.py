@@ -1,40 +1,35 @@
-from fastapi import APIRouter, Request, Depends, HTTPException, UploadFile, File, Form
-from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
 from pathlib import Path
-from typing import List, Optional
-import json
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 
-from app.infrastructure.utils.logger_personalizado import setup_logger
-from app.infrastructure.utils.pdf_utils import optimizar_y_guardar_pdf, eliminar_pdf
-from app.infrastructure.utils.response_wrapper import success_response, error_response
-from app.infrastructure.db.database import get_db
-from app.domain.models.tabla_recepcionados import Tabla_Recepcionados
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from sqlalchemy import insert, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.domain.dto.recepcionadoDTO import (
-    RecepcionadoOut,
     RecepcionadoIn,
+    RecepcionadoOut,
     RecepcionadoUpdate,
 )
+from app.domain.dto.todas_solicitudesDTO import (
+    Todas_SolicitudesIn,
+    Todas_SolicitudesOut,
+)
+from app.domain.models.tabla_recepcionados import Tabla_Recepcionados
+from app.domain.models.tabla_todas_solicitudes import Tabla_Todas_Solicitudes
 from app.domain.services.recepcionado_service import (
-    crear_recepcionado_service,
     actualizar_recepcionado_service,
     convertir_recepcionado_a_solicitud,
+    crear_recepcionado_service,
 )
+from app.infrastructure.db.database import get_db
 from app.infrastructure.security.auth_token_roles import (
     get_current_user,
 )  # requiere token
 from app.infrastructure.security.permisos import (
-    puede_recepcionar,
     puede_gestionar_recepcionado,
+    puede_recepcionar,
 )
-from app.domain.models.tabla_todas_solicitudes import Tabla_Todas_Solicitudes
-from app.domain.dto.todas_solicitudesDTO import (
-    Todas_SolicitudesOut,
-    Todas_SolicitudesIn,
-)
-from sqlalchemy import insert
+from app.infrastructure.utils.logger_personalizado import setup_logger
+from app.infrastructure.utils.pdf_utils import eliminar_pdf, optimizar_y_guardar_pdf
 
 logger = setup_logger("RECEPCIONADO ROUTES")
 
@@ -102,11 +97,12 @@ async def obtener_recepcionado(
         "Subgerente de Capital Humano",
         "Jefe de Finanzas",
     ]:
-        from sqlalchemy import or_, and_, false
+        from sqlalchemy import and_, false
+
+        from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
 
         # 1. Obtener obras permitidas para filtrar
         from app.domain.models.tabla_usuarios_obras import UsuariosObras
-        from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
 
         obras_usuario = await session.execute(
             select(ProcesosAuxiliares.detalle)
@@ -123,7 +119,6 @@ async def obtener_recepcionado(
 
         if role == "Solicitante":
             # REGLA: Solicitantes ven sus propias solicitudes pero NO las pagadas
-            from sqlalchemy import not_
 
             filtros_base = and_(
                 condicion_identidad, Tabla_Recepcionados.estado != "PAGADO"
@@ -329,7 +324,7 @@ async def reenviar_recepcionado(
         return nueva_solicitud
     except Exception as e:
         await session.rollback()
-        logger.error(f"Error en transacción reenviar_recepcionado: {str(e)}")
+        logger.error(f"Error en transacción reenviar_recepcionado: {e!s}")
         # AUDITORÍA H-12: no exponer el error del driver (SQL) al cliente.
         raise HTTPException(
             status_code=400,
@@ -409,7 +404,7 @@ async def agregar_pdf_a_recepcionado(
     except Exception as e:
         logger.error(f"Error al agregar PDF a recepcionado {id}: {e}")
         raise HTTPException(
-            status_code=500, detail=f"Error al procesar el PDF: {str(e)}"
+            status_code=500, detail=f"Error al procesar el PDF: {e!s}"
         )
 
 
@@ -476,5 +471,5 @@ async def eliminar_pdf_de_recepcionado(
     except Exception as e:
         logger.error(f"Error al eliminar PDF de recepcionado {id}: {e}")
         raise HTTPException(
-            status_code=500, detail=f"Error al eliminar el PDF: {str(e)}"
+            status_code=500, detail=f"Error al eliminar el PDF: {e!s}"
         )

@@ -4,11 +4,10 @@ Registra automáticamente cada cambio de estado de una solicitud en tabla_histor
 Las fases registradas son: PENDIENTE, RECHAZADO, APROBADO NIVEL 1, APROBADO NIVEL 2, APROBADO FINANZAS, RECEPCIONADO
 """
 
+from sqlalchemy import insert
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, insert
+
 from app.domain.models.tabla_historico import TablaHistorico
-from app.domain.models.tabla_todas_solicitudes import Tabla_Todas_Solicitudes
-from app.domain.models.tabla_recepcionados import Tabla_Recepcionados
 from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("HISTORICO_SERVICE")
@@ -143,7 +142,7 @@ async def registrar_cambio_historico(
 
     except Exception as e:
         error_msg = (
-            f"Error registrando histórico para solicitud {id_solicitud}: {str(e)}"
+            f"Error registrando histórico para solicitud {id_solicitud}: {e!s}"
         )
         logger.error(error_msg)
         return False, error_msg

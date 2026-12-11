@@ -5,7 +5,7 @@ paginación compartida por todos los listados.
 
 import pytest
 
-from tests.integration.conftest import API, data_of, message_of
+from tests.integration.conftest import API, data_of
 
 
 class TestEmpresas:

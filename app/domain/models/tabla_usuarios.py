@@ -1,7 +1,9 @@
-from sqlalchemy import Column, BigInteger, String, ForeignKey, DateTime, Boolean, Text
-from app.infrastructure.db.database import Base
 from datetime import datetime
+
+from sqlalchemy import BigInteger, Boolean, Column, DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import relationship
+
+from app.infrastructure.db.database import Base
 
 
 class Usuarios(Base):

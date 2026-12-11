@@ -7,7 +7,6 @@ Incluye flujo de estados (workflow), aislamiento por usuario/obra, persistencia 
 
 import asyncio
 from datetime import date, timedelta
-from pathlib import Path
 
 import pytest
 
@@ -623,8 +622,9 @@ class TestEliminar:
 def test_creaciones_concurrentes_no_duplican_folio(db, users, monkeypatch):
     from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
     from sqlalchemy.pool import NullPool
-    from app.domain.dto.todas_solicitudesDTO import Todas_SolicitudesIn
+
     import app.domain.services.todas_solicitudes as svc
+    from app.domain.dto.todas_solicitudesDTO import Todas_SolicitudesIn
 
     original = svc.check_folio_exists_global
 

@@ -1,11 +1,11 @@
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.infrastructure.security.jwt_handler import verify_token
-from app.infrastructure.db.database import get_db
 from app.domain.models.tabla_usuarios import Usuarios
+from app.infrastructure.db.database import get_db
+from app.infrastructure.security.jwt_handler import verify_token
 
 bearer_scheme = HTTPBearer()  # Extrae del header Authorization: Bearer <token>
 

@@ -1,17 +1,17 @@
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, ConfigDict, computed_field, Field
-from app.domain.dto.rolesDTO import RolesOut
+from enum import Enum
 
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field
+
+from app.domain.dto.rolesDTO import RolesOut
 from app.infrastructure.utils.validaciones import (
-    validate_required_name,
-    validate_optional_name,
-    validate_positive_id,
-    validate_password,
     validate_corporate_email,
+    validate_optional_name,
+    validate_password,
+    validate_positive_id,
+    validate_required_name,
     validate_rut,
 )
-
-from enum import Enum
 
 
 class CargosDisponibles(str, Enum):

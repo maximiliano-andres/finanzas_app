@@ -1,7 +1,9 @@
 import os
-import aiosmtplib
 from email.message import EmailMessage
+
+import aiosmtplib
 from premailer import transform
+
 from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("EMAIL_SERVICE")

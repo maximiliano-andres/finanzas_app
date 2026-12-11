@@ -1,9 +1,9 @@
 import os
 import time
+
 import jwt
-from typing import Dict
-from fastapi import HTTPException, status
 from dotenv import dotenv_values
+from fastapi import HTTPException
 
 config = dotenv_values(".env")
 
@@ -15,7 +15,7 @@ ACCESS_TOKEN_EXPIRE = int(os.getenv("JWT_ACCESS_TOKEN_EXPIRE_SECONDS", 86400))
 REFRESH_TOKEN_EXPIRE = int(os.getenv("JWT_REFRESH_TOKEN_EXPIRE_SECONDS", 604800))
 
 
-def create_token(data: Dict, exp_delta: int) -> str:
+def create_token(data: dict, exp_delta: int) -> str:
     """
     Genera un token JWT firmado digitalmente a partir de un diccionario de datos y un delta de expiración.
 
@@ -88,7 +88,7 @@ def create_refresh_token(user_id: int) -> str:
     return create_token({"sub": str(user_id)}, REFRESH_TOKEN_EXPIRE)
 
 
-def verify_token(token: str) -> Dict:
+def verify_token(token: str) -> dict:
     """
     Verifica la firma, algoritmo y expiración de un token JWT recibido.
 

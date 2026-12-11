@@ -1,7 +1,7 @@
-import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
 from datetime import date
-from app.domain.models.tabla_recepcionados import Tabla_Recepcionados
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
 
 
 @pytest.mark.asyncio

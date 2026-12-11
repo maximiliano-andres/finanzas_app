@@ -71,13 +71,13 @@ os.environ.update(
     }
 )
 
-import psycopg  # noqa: E402
-import redis as redis_sync  # noqa: E402
-from fastapi.testclient import TestClient  # noqa: E402
+import psycopg
+import redis as redis_sync
+from fastapi.testclient import TestClient
 
-from app.main import app  # noqa: E402
-from app.infrastructure.security.hashing import hash_password  # noqa: E402
-from app.infrastructure.security.jwt_handler import create_access_token, create_token  # noqa: E402
+from app.infrastructure.security.hashing import hash_password
+from app.infrastructure.security.jwt_handler import create_access_token, create_token
+from app.main import app
 
 SYNC_DSN = TEST_DATABASE_URL.replace("postgresql+asyncpg://", "postgresql://")
 API = "/flujopago/gestion-pagos/v1"

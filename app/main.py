@@ -1,64 +1,50 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
+from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pathlib import Path
-from dotenv import load_dotenv
 
 # Cargar variables de entorno del archivo .env al inicio
 load_dotenv()
 
-from app.infrastructure.utils.logger_personalizado import setup_logger
-from app.infrastructure.middleware.error_middleware import ErrorMiddleware
-from app.infrastructure.middleware.response_middleware import ResponseWrapperMiddleware
-from app.infrastructure.db.database import init_db, close_db
-from app.infrastructure.db.db_seed import seed_data, desactivar_credenciales_de_prueba
-from app.infrastructure.security.redis_service import init_redis, close_redis
-
 # IMPORTACIÓN OBLIGATORIA PARA REGISTRAR MODELOS
-from app.domain.models import (
-    tabla_empresas,
-    tabla_procesos,
-    tabla_roles,
-    tabla_usuarios,
-    tabla_procesos_auxiliares,
-    tabla_usuarios_obras,
-    tabla_todas_solicitudes,
-    tabla_recepcionados,
-    tabla_historico,
-    tabla_dispositivos_confianza,
-)
-
+from app.infrastructure.db.database import close_db, init_db
+from app.infrastructure.db.db_seed import desactivar_credenciales_de_prueba, seed_data
+from app.infrastructure.middleware.cors import CustomCORSMiddleware
+from app.infrastructure.middleware.error_middleware import ErrorMiddleware
 from app.infrastructure.middleware.middelware_base_headers import (
     SecurityHeadersMiddleware,
 )
-from app.infrastructure.middleware.cors import CustomCORSMiddleware
+from app.infrastructure.middleware.response_middleware import ResponseWrapperMiddleware
+from app.infrastructure.security.mfa_dependency import MFAMiddleware
+from app.infrastructure.security.redis_service import close_redis, init_redis
+from app.infrastructure.utils.logger_personalizado import setup_logger
 
 # IMPORTAR EL ROUTER
 from app.interfaces.api.routers.dashboard_routes import router as dashboard_router
-from app.interfaces.api.routers.usuario_routes import router as usuario_router
-from app.interfaces.api.routers.procesos_routes import router as procesos_router
-from app.interfaces.api.routers.procesos_auxiliare_routes import (
-    router as procesos_auxiliare_router,
-)
 from app.interfaces.api.routers.empresa_routes import router as empresa_router
-from app.interfaces.api.routers.roles_routes import router as rol_router
-from app.interfaces.api.routers.todas_solicitudes_routes import (
-    router as todas_solicitudes_router,
-)
-from app.interfaces.api.routers.recepcionado_routes import router as recepcionado_router
 from app.interfaces.api.routers.historico_routes import router as historico_router
+from app.interfaces.api.routers.mfa_routes import router as mfa_router
+from app.interfaces.api.routers.password_routes import router as password_router
+from app.interfaces.api.routers.pdf_download_routes import router as pdf_download_router
 from app.interfaces.api.routers.pdf_firmado_routes import router as pdf_firmado_router
 from app.interfaces.api.routers.pdf_registro_autorizacion_routes import (
     router as pdf_registro_autorizacion_router,
 )
-from app.interfaces.api.routers.mfa_routes import router as mfa_router
-from app.interfaces.api.routers.password_routes import router as password_router
-from app.interfaces.api.routers.pdf_download_routes import router as pdf_download_router
+from app.interfaces.api.routers.procesos_auxiliare_routes import (
+    router as procesos_auxiliare_router,
+)
+from app.interfaces.api.routers.procesos_routes import router as procesos_router
+from app.interfaces.api.routers.recepcionado_routes import router as recepcionado_router
+from app.interfaces.api.routers.roles_routes import router as rol_router
 from app.interfaces.api.routers.spa_routes import router as spa_router
-from app.infrastructure.security.mfa_dependency import MFAMiddleware
+from app.interfaces.api.routers.todas_solicitudes_routes import (
+    router as todas_solicitudes_router,
+)
+from app.interfaces.api.routers.usuario_routes import router as usuario_router
 
 logger = setup_logger("MAIN")
 

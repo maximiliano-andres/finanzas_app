@@ -1,8 +1,9 @@
+from fastapi import HTTPException
+from sqlalchemy import insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, insert
-from fastapi import Request, HTTPException, status, Depends
-from app.domain.models.tabla_procesos import Procesos
+
 from app.domain.dto.procesosDTO import ProcesosIn
+from app.domain.models.tabla_procesos import Procesos
 from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("procesos_rootes")

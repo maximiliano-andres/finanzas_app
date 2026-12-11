@@ -1,12 +1,13 @@
-from typing import Any, Optional
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
 from fastapi import Request
+
 from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("RESPONSE_WRAPPER")
 
-from app.domain.schemas.response_schemas import APIResponse, ResponseStatus, ErrorDetail
-
+from app.domain.schemas.response_schemas import ErrorDetail, ResponseStatus
 
 TIMEZONE_ARG = timezone(timedelta(hours=-3))
 
@@ -19,7 +20,7 @@ def get_current_timestamp() -> str:
 def success_response(
     data: Any,
     message: str = "Operación exitosa",
-    request: Optional[Request] = None,
+    request: Request | None = None,
     path: str = "",
     method: str = "GET",
     status_code: int = 200,
@@ -70,8 +71,8 @@ def success_response(
 
 def error_response(
     message: str,
-    errors: Optional[list[dict]] = None,
-    request: Optional[Request] = None,
+    errors: list[dict] | None = None,
+    request: Request | None = None,
     path: str = "",
     method: str = "GET",
     status_code: int = 400,

@@ -1,11 +1,12 @@
+import json
+from collections.abc import Callable
+
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.responses import Response, JSONResponse
-import json
-from typing import Callable
+from starlette.responses import JSONResponse, Response
 
-from app.infrastructure.utils.response_wrapper import success_response
 from app.infrastructure.utils.logger_personalizado import setup_logger
+from app.infrastructure.utils.response_wrapper import success_response
 
 logger = setup_logger("RESPONSE_MIDDLEWARE")
 

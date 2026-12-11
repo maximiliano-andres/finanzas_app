@@ -1,17 +1,17 @@
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.infrastructure.db.database import get_db
-from app.infrastructure.utils.pdf_utils import optimizar_y_guardar_pdf, eliminar_pdf
-from app.infrastructure.utils.logger_personalizado import setup_logger
-from app.infrastructure.security.auth_token_roles import get_current_user
-from app.infrastructure.security.permisos import puede_gestionar_documentos_flujo
 from app.domain.services.documentos_flujo_service import (
     asignar_campo,
     modelo_origen,
     parsear_ids,
 )
+from app.infrastructure.db.database import get_db
+from app.infrastructure.security.auth_token_roles import get_current_user
+from app.infrastructure.security.permisos import puede_gestionar_documentos_flujo
+from app.infrastructure.utils.logger_personalizado import setup_logger
+from app.infrastructure.utils.pdf_utils import eliminar_pdf, optimizar_y_guardar_pdf
 
 logger = setup_logger("PDF_REGISTRO_AUTORIZACION_ROUTES")
 

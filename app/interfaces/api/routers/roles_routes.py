@@ -1,12 +1,12 @@
-from app.infrastructure.db.database import get_db
-from app.infrastructure.utils.response_wrapper import success_response
-from app.domain.dto.rolesDTO import RolesOut
-from app.domain.models.tabla_roles import Roles
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from fastapi import APIRouter, Request, Depends
-from app.infrastructure.utils.logger_personalizado import setup_logger
+
+from app.domain.dto.rolesDTO import RolesOut
+from app.domain.models.tabla_roles import Roles
+from app.infrastructure.db.database import get_db
 from app.infrastructure.security.auth_token_roles import get_current_user
+from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("ROLES ROUTES")
 

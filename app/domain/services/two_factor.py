@@ -1,12 +1,13 @@
-import os
-import pyotp
-import qrcode
 import base64
 import json
+import os
 from io import BytesIO
+
+import pyotp
+import qrcode
 from cryptography.fernet import Fernet
 from dotenv import load_dotenv
-from typing import Tuple
+
 from app.infrastructure.security.hashing import hash_password, verify_password
 
 load_dotenv()
@@ -84,7 +85,7 @@ def verify_totp(secret: str, code: str) -> bool:
     return totp.verify(code)
 
 
-def generate_backup_codes(n: int = None) -> Tuple[list[str], str]:
+def generate_backup_codes(n: int = None) -> tuple[list[str], str]:
     """
     Genera códigos de respaldo (Backup Codes) de un solo uso para recuperación de cuentas.
 
@@ -131,7 +132,7 @@ def generate_backup_codes(n: int = None) -> Tuple[list[str], str]:
 
 def verify_and_consume_backup_code(
     backup_code: str, hashed_codes_json: str
-) -> Tuple[bool, str]:
+) -> tuple[bool, str]:
     """
     Verifica un código de respaldo y, en caso de ser válido, lo consume (remueve de la lista).
 

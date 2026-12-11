@@ -1,47 +1,22 @@
-from fastapi import APIRouter, Request, Depends, Response, HTTPException
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
-from pathlib import Path
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.infrastructure.utils.logger_personalizado import setup_logger
-from app.infrastructure.utils.response_wrapper import success_response, error_response
-from app.infrastructure.db.database import get_db
-
-from app.domain.models.tabla_procesos import Procesos
-from app.domain.models.tabla_roles import Roles
-from app.domain.models.tabla_usuarios import Usuarios
-from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
-
-from app.domain.dto.procesosDTO import ProcesosOut, ProcesosIn
-from app.domain.dto.empresasDTO import EmpresasOut, EmpresasIn
-from app.domain.dto.rolesDTO import RolesOut, RolesIn
-from app.domain.dto.usuariosDTO import UsuariosOut, UsuariosIn
-from app.domain.dto.procesos_auxiliaresDTO import (
-    ProcesosAuxiliaresOut,
-    ProcesosAuxiliaresIn,
-)
 from app.domain.dto.LoginDTO import LoginIn
-
-from app.domain.services.usuario_service import crear_usuario_service
-from app.domain.services.procesos_service import crear_proceso_service
-from app.domain.services.proceso_auxiliares_service import (
-    crear_proceso_auxiliar_service,
-)
-from app.domain.services.empresa_service import crear_empresa_service
-
-
+from app.infrastructure.db.database import get_db
 from app.infrastructure.security.auth import login_service
-from app.infrastructure.security.jwt_handler import verify_token
-from app.infrastructure.security.auth_token_roles import get_current_user, require_admin
-from app.infrastructure.security.jwt_handler import ACCESS_TOKEN_EXPIRE
-from app.interfaces.api.routers.spa_routes import spa_redirect
+from app.infrastructure.security.auth_token_roles import get_current_user
+from app.infrastructure.security.jwt_handler import ACCESS_TOKEN_EXPIRE, verify_token
 from app.infrastructure.security.redis_service import (
-    is_login_locked,
-    increment_login_attempts,
     clear_login_attempts,
+    increment_login_attempts,
+    is_login_locked,
 )
-
+from app.infrastructure.utils.logger_personalizado import setup_logger
+from app.infrastructure.utils.response_wrapper import error_response, success_response
+from app.interfaces.api.routers.spa_routes import spa_redirect
 
 logger = setup_logger("DASHBOARD ROUTES")
 
@@ -96,15 +71,17 @@ async def login(
         mfa_verified = False
         if trusted_device_jwt:
             try:
+                from datetime import datetime
+
                 import jwt
-                from app.infrastructure.security.jwt_handler import (
-                    SECRET_KEY,
-                    ALGORITHM,
-                )
+
                 from app.domain.models.tabla_dispositivos_confianza import (
                     DispositivosConfianza,
                 )
-                from datetime import datetime
+                from app.infrastructure.security.jwt_handler import (
+                    ALGORITHM,
+                    SECRET_KEY,
+                )
 
                 cookie_payload = jwt.decode(
                     trusted_device_jwt, SECRET_KEY, algorithms=[ALGORITHM]
@@ -200,12 +177,14 @@ async def logout(
     trusted_device_jwt = request.cookies.get("trusted_device")
     if trusted_device_jwt:
         try:
+            from datetime import datetime
+
             import jwt
-            from app.infrastructure.security.jwt_handler import SECRET_KEY, ALGORITHM
+
             from app.domain.models.tabla_dispositivos_confianza import (
                 DispositivosConfianza,
             )
-            from datetime import datetime
+            from app.infrastructure.security.jwt_handler import ALGORITHM, SECRET_KEY
 
             cookie_payload = jwt.decode(
                 trusted_device_jwt, SECRET_KEY, algorithms=[ALGORITHM]

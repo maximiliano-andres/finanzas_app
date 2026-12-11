@@ -1,18 +1,18 @@
-from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
+from fastapi import APIRouter, Depends, Request
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.domain.dto.procesos_auxiliaresDTO import (
     ProcesosAuxiliaresIn,
     ProcesosAuxiliaresOut,
 )
+from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
 from app.domain.services.proceso_auxiliares_service import (
     crear_proceso_auxiliar_service,
 )
 from app.infrastructure.db.database import get_db
-from sqlalchemy import select
-from fastapi import APIRouter, Depends, Request
-from app.infrastructure.utils.logger_personalizado import setup_logger
-from app.infrastructure.utils.response_wrapper import success_response, error_response
-from sqlalchemy.ext.asyncio import AsyncSession
 from app.infrastructure.security.auth_token_roles import get_current_user, require_admin
+from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("PROCESOS AUXILIARES ROUTES")
 

@@ -1,10 +1,11 @@
 import secrets
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, insert
-from app.infrastructure.security.hashing import hash_password
 
-from app.domain.models.tabla_usuarios import Usuarios
+from sqlalchemy import insert, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.domain.dto.usuariosDTO import UsuariosIn
+from app.domain.models.tabla_usuarios import Usuarios
+from app.infrastructure.security.hashing import hash_password
 from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("USUARIO_SERVICE")

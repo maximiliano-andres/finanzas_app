@@ -16,9 +16,11 @@ def test_migracion_renombra_tabla_historico_heredada_conservando_datos(
     """Instalaciones previas tenían la tabla con un sufijo heredado; init_db() debe renombrarla sin perder filas."""
     import asyncio
     from datetime import datetime
+
     from sqlalchemy.ext.asyncio import create_async_engine
     from sqlalchemy.pool import NullPool
-    import app.infrastructure.db.database as database
+
+    from app.infrastructure.db import database
     from tests.integration.conftest import TEST_DATABASE_URL, solicitud_row
 
     row = solicitud_row(id_solicitud_origen=77, usuario_id=users["ana"].id)

@@ -10,16 +10,16 @@ Uso (dentro de la imagen de la app): DATABASE_URL=... SECRET_KEY=... python scri
 
 import os
 import sys
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-import psycopg  # noqa: E402
+import psycopg
 
-from app.infrastructure.security.hashing import hash_password  # noqa: E402
-from app.infrastructure.security.jwt_handler import create_access_token  # noqa: E402
+from app.infrastructure.security.hashing import hash_password
+from app.infrastructure.security.jwt_handler import create_access_token
 
 DSN = os.environ["DATABASE_URL"].replace("postgresql+asyncpg://", "postgresql://")
 

@@ -5,9 +5,7 @@ Verifica que todas las herramientas y archivos estén configurados correctamente
 """
 
 import os
-import json
 import subprocess
-from pathlib import Path
 
 
 def check_file_exists(path, description):

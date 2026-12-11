@@ -1,8 +1,8 @@
+from sqlalchemy import insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, insert
 
-from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
 from app.domain.dto.procesos_auxiliaresDTO import ProcesosAuxiliaresIn
+from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
 
 
 async def crear_proceso_auxiliar_service(

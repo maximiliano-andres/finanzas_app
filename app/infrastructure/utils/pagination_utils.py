@@ -3,10 +3,11 @@ Utilidad de paginación para consultas SQLAlchemy AsyncSession.
 Permite aplicar paginación de forma eficiente y consistente en todos los endpoints.
 """
 
+import os
+from typing import Any
+
 from sqlalchemy import Select, func
 from sqlalchemy.ext.asyncio import AsyncSession
-from typing import List, Tuple, Any
-import os
 
 from app.infrastructure.utils.logger_personalizado import setup_logger
 
@@ -36,7 +37,7 @@ async def paginate_query(
     offset: int | None = None,
     default_limit: int = 50,
     max_limit: int = 200,
-) -> Tuple[List[Any], int]:
+) -> tuple[list[Any], int]:
     """
     Aplica paginación a una query SQLAlchemy de forma eficiente.
 
@@ -90,8 +91,7 @@ async def paginate_query(
         limit = default_limit
 
     # Validar límite máximo
-    if limit > max_limit:
-        limit = max_limit
+    limit = min(limit, max_limit)
 
     # Obtener el total de registros (para información del cliente)
     count_query = query.with_only_columns(func.count()).order_by(None)

@@ -1,7 +1,8 @@
 from sqlalchemy import text
+
 from app.infrastructure.db.database import AsyncSessionLocal
-from app.infrastructure.utils.logger_personalizado import setup_logger
 from app.infrastructure.security.hashing import hash_password
+from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("DB_SEED")
 
@@ -52,7 +53,7 @@ async def seed_data():
                     )
                     await session.commit()
                     return
-            except Exception as check_err:
+            except Exception:
                 # Ignorar si las tablas aún no están creadas
                 pass
 
@@ -377,6 +378,7 @@ async def desactivar_credenciales_de_prueba() -> int:
     Retorna la cantidad de cuentas neutralizadas.
     """
     import secrets
+
     from app.infrastructure.security.hashing import verify_password
 
     neutralizadas = 0

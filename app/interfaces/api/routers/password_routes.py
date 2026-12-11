@@ -1,15 +1,14 @@
-from fastapi import APIRouter, Depends, Request, Response, HTTPException
-from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime
 
+from fastapi import APIRouter, Depends, Request, Response
+from fastapi.responses import JSONResponse
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.domain.models.tabla_usuarios import Usuarios
 from app.infrastructure.db.database import get_db
 from app.infrastructure.security.auth_token_roles import get_current_user
-from app.domain.models.tabla_usuarios import Usuarios
-from app.infrastructure.utils.response_wrapper import (
-    success_response,
-    error_response as _error_body,
-)
-from fastapi.responses import JSONResponse
+from app.infrastructure.utils.response_wrapper import error_response as _error_body
+from app.infrastructure.utils.response_wrapper import success_response
 
 
 def error_response(message: str, request=None, status_code: int = 400) -> JSONResponse:
@@ -20,10 +19,9 @@ def error_response(message: str, request=None, status_code: int = 400) -> JSONRe
     )
 
 
-from app.infrastructure.utils.logger_personalizado import setup_logger
-from app.infrastructure.security.hashing import hash_password, verify_password
-
 from app.domain.dto.mfaDTO import PasswordChangeRequest, PasswordForceChangeRequest
+from app.infrastructure.security.hashing import hash_password, verify_password
+from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("PASSWORD_ROUTES")
 router = APIRouter(prefix="/flujopago/gestion-pagos/v1")
@@ -66,8 +64,9 @@ async def change_password(
     usuario.must_change_password = False
 
     # Revocar todos los dispositivos de confianza
-    from app.domain.models.tabla_dispositivos_confianza import DispositivosConfianza
     from sqlalchemy import delete
+
+    from app.domain.models.tabla_dispositivos_confianza import DispositivosConfianza
 
     await session.execute(
         delete(DispositivosConfianza).where(DispositivosConfianza.usuario_id == user_id)
@@ -128,8 +127,9 @@ async def force_change_password(
     usuario.must_change_password = False
 
     # Revocar todos los dispositivos de confianza
-    from app.domain.models.tabla_dispositivos_confianza import DispositivosConfianza
     from sqlalchemy import delete
+
+    from app.domain.models.tabla_dispositivos_confianza import DispositivosConfianza
 
     await session.execute(
         delete(DispositivosConfianza).where(DispositivosConfianza.usuario_id == user_id)

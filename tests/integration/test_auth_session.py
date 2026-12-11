@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 import jwt
 import pytest
 
+from app.infrastructure.security.jwt_handler import SECRET_KEY, verify_token
 from tests.integration.conftest import (
     API,
     PASSWORD,
@@ -20,7 +21,6 @@ from tests.integration.conftest import (
     message_of,
     token_for,
 )
-from app.infrastructure.security.jwt_handler import SECRET_KEY, verify_token
 
 
 def login(client, email, password=PASSWORD, remember=False):

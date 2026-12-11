@@ -1,5 +1,6 @@
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
+
 from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("HASHING_UTILS")

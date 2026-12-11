@@ -1,7 +1,8 @@
+import mimetypes
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
-from pathlib import Path
-import mimetypes
 
 from app.infrastructure.security.auth_token_roles import get_current_user
 from app.infrastructure.utils.logger_personalizado import setup_logger

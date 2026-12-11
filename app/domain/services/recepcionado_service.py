@@ -1,11 +1,11 @@
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, insert, update, delete
-from app.infrastructure.security.hashing import hash_password
 from datetime import date
 
+from sqlalchemy import and_, delete, insert, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.domain.dto.recepcionadoDTO import RecepcionadoIn
 from app.domain.models.tabla_recepcionados import Tabla_Recepcionados
 from app.domain.models.tabla_todas_solicitudes import Tabla_Todas_Solicitudes
-from app.domain.dto.recepcionadoDTO import RecepcionadoIn
 from app.domain.services.historico_service import registrar_cambio_historico
 from app.domain.services.todas_solicitudes import check_folio_exists_global
 from app.infrastructure.utils.logger_personalizado import setup_logger
@@ -133,7 +133,7 @@ async def crear_recepcionado_service(data: RecepcionadoIn, session: AsyncSession
     estado_final = data.estado.upper()
     if data.pdf_firmado:
         estado_final = "PAGADO"
-        logger.info(f"Solicitud con PDF firmado: forzando estado PAGADO")
+        logger.info("Solicitud con PDF firmado: forzando estado PAGADO")
 
     # Inserción estilo Core con RETURNING
     stmt = (

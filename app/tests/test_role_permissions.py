@@ -1,8 +1,8 @@
 import pytest
-from fastapi import status
-from app.main import app
+
 from app.infrastructure.db.database import get_db
 from app.infrastructure.security.auth_token_roles import get_current_user
+from app.main import app
 
 
 # Mock database session

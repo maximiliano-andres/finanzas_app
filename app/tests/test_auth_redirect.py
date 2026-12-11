@@ -1,7 +1,7 @@
-import pytest
-from fastapi.testclient import TestClient
-from pathlib import Path
 import sys
+from pathlib import Path
+
+from fastapi.testclient import TestClient
 
 # Agregar el directorio app al path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -41,4 +41,3 @@ def test_unauthorized_api_returns_401():
 def test_authorized_dashboard_no_redirect():
     """Este test es más complejo ya que requeriría un token válido,
     pero por ahora validamos que las rutas protegidas al menos disparan el middleware."""
-    pass

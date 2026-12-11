@@ -7,7 +7,6 @@ transiciones de estado que el frontend ejecuta) para aplicarlas también en los 
 omitían (IDOR / escalamiento en el flujo de aprobación).
 """
 
-from typing import Dict, Optional, Tuple
 
 # Mismas listas usadas por GET /todas_solicitudes, /recepcionado y /historico.
 ROLES_ALTA_VISIBILIDAD = {"Administrador", "Supervisor", "Responsable Finanzas"}
@@ -38,15 +37,15 @@ CARGOS_RECEPCION = {"Jefe de Finanzas"}
 ESTADOS_INICIALES_SOLICITANTE = {"ESPERANDO", "PENDIENTE"}
 
 
-def _rol(user: Dict) -> Optional[str]:
+def _rol(user: dict) -> str | None:
     return user.get("rol_nombre")
 
 
-def _cargo(user: Dict) -> Optional[str]:
+def _cargo(user: dict) -> str | None:
     return user.get("cargo")
 
 
-def nombres_usuario(user: Dict) -> Tuple[str, str]:
+def nombres_usuario(user: dict) -> tuple[str, str]:
     """Nombre completo (formato exacto con posibles dobles espacios) y normalizado, igual que los listados."""
     partes = [
         user.get("primer_nombre", ""),
@@ -65,13 +64,13 @@ def _norm(texto) -> str:
     return " ".join(str(texto or "").split()).lower()
 
 
-def coincide_nombre(user: Dict, solicitante) -> bool:
+def coincide_nombre(user: dict, solicitante) -> bool:
     """El texto `solicitante` corresponde al nombre del usuario (sin distinguir mayúsculas ni espacios)."""
     _, normalizado = nombres_usuario(user)
     return bool(normalizado) and _norm(solicitante) == _norm(normalizado)
 
 
-def es_dueno(user: Dict, registro) -> bool:
+def es_dueno(user: dict, registro) -> bool:
     """Propiedad por usuario_id o por nombre completo (regla existente de retrocompatibilidad)."""
     if registro is None:
         return False
@@ -86,7 +85,7 @@ def es_dueno(user: Dict, registro) -> bool:
     } - {""}
 
 
-async def es_dueno_verificado(session, user: Dict, registro) -> bool:
+async def es_dueno_verificado(session, user: dict, registro) -> bool:
     """
     AUDITORÍA H-06: como `es_dueno`, pero la coincidencia por NOMBRE no otorga propiedad cuando el registro
     pertenece (usuario_id) a OTRA persona cuyo nombre es el mismo (homónimo). La coincidencia por nombre se
@@ -116,12 +115,13 @@ async def es_dueno_verificado(session, user: Dict, registro) -> bool:
     return _norm(nombre_autor) != _norm(registro.solicitante)
 
 
-def condicion_propiedad(modelo, user: Dict):
+def condicion_propiedad(modelo, user: dict):
     """
     Versión SQL de `es_dueno_verificado` para los listados: propio por usuario_id, o por nombre salvo que el
     usuario_id del registro sea de un homónimo (otra persona con ese mismo nombre).
     """
     from sqlalchemy import and_, exists, func, not_, or_, select
+
     from app.domain.models.tabla_usuarios import Usuarios
 
     completo, normalizado = nombres_usuario(user)
@@ -150,42 +150,42 @@ def condicion_propiedad(modelo, user: Dict):
     )
 
 
-def es_alta_visibilidad(user: Dict) -> bool:
+def es_alta_visibilidad(user: dict) -> bool:
     return (
         _rol(user) in ROLES_ALTA_VISIBILIDAD or _cargo(user) in CARGOS_ALTA_VISIBILIDAD
     )
 
 
-def gestiona_solicitudes(user: Dict) -> bool:
+def gestiona_solicitudes(user: dict) -> bool:
     return (
         _rol(user) in ROLES_GESTION_SOLICITUDES
         or _cargo(user) in CARGOS_GESTION_SOLICITUDES
     )
 
 
-def crea_sin_restriccion(user: Dict) -> bool:
+def crea_sin_restriccion(user: dict) -> bool:
     return _rol(user) in ROLES_CREACION_LIBRE or _cargo(user) in CARGOS_CREACION_LIBRE
 
 
-def puede_recepcionar(user: Dict) -> bool:
+def puede_recepcionar(user: dict) -> bool:
     return _rol(user) in ROLES_RECEPCION or _cargo(user) in CARGOS_RECEPCION
 
 
-async def puede_modificar_solicitud(session, user: Dict, solicitud) -> bool:
+async def puede_modificar_solicitud(session, user: dict, solicitud) -> bool:
     """Misma regla que PATCH /todas_solicitudes: gestores del flujo o dueño del registro."""
     return gestiona_solicitudes(user) or await es_dueno_verificado(
         session, user, solicitud
     )
 
 
-async def puede_gestionar_recepcionado(session, user: Dict, recepcionado) -> bool:
+async def puede_gestionar_recepcionado(session, user: dict, recepcionado) -> bool:
     """Quien puede VER el recepcionado sin filtros (alta visibilidad) o su dueño."""
     return es_alta_visibilidad(user) or await es_dueno_verificado(
         session, user, recepcionado
     )
 
 
-def puede_gestionar_documentos_flujo(user: Dict) -> bool:
+def puede_gestionar_documentos_flujo(user: dict) -> bool:
     """PDF firmado / registro de autorización: pantallas de Aprobaciones y Finanzas (no Solicitante)."""
     return gestiona_solicitudes(user) or es_alta_visibilidad(user)
 

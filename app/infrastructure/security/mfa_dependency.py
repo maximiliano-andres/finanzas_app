@@ -93,8 +93,8 @@ class MFAMiddleware(BaseHTTPMiddleware):
 
             if not mfa_verified:
                 # Consultar BD si tiene el MFA activado
-                from app.infrastructure.db.database import AsyncSessionLocal
                 from app.domain.models.tabla_usuarios import Usuarios
+                from app.infrastructure.db.database import AsyncSessionLocal
 
                 async with AsyncSessionLocal() as session:
                     usuario = await session.get(Usuarios, int(user_id))

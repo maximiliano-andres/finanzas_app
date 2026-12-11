@@ -1,6 +1,8 @@
-from sqlalchemy import Column, BigInteger, String, ForeignKey, DateTime
-from app.infrastructure.db.database import Base
 from datetime import datetime
+
+from sqlalchemy import BigInteger, Column, DateTime, ForeignKey, String
+
+from app.infrastructure.db.database import Base
 
 
 class DispositivosConfianza(Base):

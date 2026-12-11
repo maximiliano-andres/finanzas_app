@@ -1,9 +1,10 @@
-import pytest
-import os
 from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
-from app.main import app
+
 from app.infrastructure.security.auth_token_roles import get_current_user
+from app.main import app
 
 # Directorio de prueba
 BASE_DIR = Path(__file__).resolve().parent.parent.parent

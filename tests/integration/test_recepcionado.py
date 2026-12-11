@@ -8,7 +8,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from tests.integration.conftest import API, ROOT, data_of, make_pdf_bytes, solicitud_row
+from tests.integration.conftest import API, ROOT, data_of, make_pdf_bytes
 
 HOY = date.today()
 

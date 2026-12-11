@@ -1,15 +1,13 @@
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, and_, insert, update
-from app.infrastructure.security.hashing import hash_password
 
-from app.domain.models.tabla_todas_solicitudes import Tabla_Todas_Solicitudes
-from app.domain.models.tabla_recepcionados import Tabla_Recepcionados
-from app.domain.models.tabla_historico import TablaHistorico
+from sqlalchemy import insert, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.domain.dto.todas_solicitudesDTO import Todas_SolicitudesIn
+from app.domain.models.tabla_historico import TablaHistorico
+from app.domain.models.tabla_recepcionados import Tabla_Recepcionados
+from app.domain.models.tabla_todas_solicitudes import Tabla_Todas_Solicitudes
 from app.domain.services.historico_service import registrar_cambio_historico
 from app.infrastructure.utils.logger_personalizado import setup_logger
-
-from typing import Optional
 
 logger = setup_logger("TODAS_SOLICITUDES_SERVICE")
 
@@ -17,10 +15,10 @@ logger = setup_logger("TODAS_SOLICITUDES_SERVICE")
 async def check_folio_exists_global(
     folio: str,
     session: AsyncSession,
-    exclude_solicitud_id: Optional[int] = None,
-    exclude_recepcionado_id: Optional[int] = None,
-    solicitante_context: Optional[str] = None,
-    empresa_context: Optional[str] = None,
+    exclude_solicitud_id: int | None = None,
+    exclude_recepcionado_id: int | None = None,
+    solicitante_context: str | None = None,
+    empresa_context: str | None = None,
 ):
     """
     Verifica la unicidad de un folio a nivel global en todas las tablas del sistema (solicitudes y recepcionados).

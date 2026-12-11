@@ -16,7 +16,6 @@ Solución compatible con el contrato existente:
 """
 
 import json
-from typing import List, Type
 
 from fastapi import HTTPException
 from sqlalchemy import and_, or_, select, update
@@ -29,7 +28,7 @@ from app.domain.models.tabla_todas_solicitudes import Tabla_Todas_Solicitudes
 ORIGENES = {"solicitud": Tabla_Todas_Solicitudes, "recepcionado": Tabla_Recepcionados}
 
 
-def modelo_origen(origen: str | None) -> Type:
+def modelo_origen(origen: str | None) -> type:
     modelo = ORIGENES.get((origen or "solicitud").strip().lower())
     if modelo is None:
         raise HTTPException(
@@ -39,7 +38,7 @@ def modelo_origen(origen: str | None) -> Type:
     return modelo
 
 
-def parsear_ids(ids: str) -> List[int]:
+def parsear_ids(ids: str) -> list[int]:
     try:
         valores = json.loads(ids)
     except (json.JSONDecodeError, TypeError):
@@ -55,7 +54,7 @@ def parsear_ids(ids: str) -> List[int]:
     return valores
 
 
-async def condicion_historico(session: AsyncSession, modelo: Type, ids: List[int]):
+async def condicion_historico(session: AsyncSession, modelo: type, ids: list[int]):
     """Filas del histórico que pertenecen a esos registros: mismo id de origen y mismo folio."""
     filas = (
         await session.execute(select(modelo.id, modelo.folio).where(modelo.id.in_(ids)))
@@ -75,8 +74,8 @@ async def condicion_historico(session: AsyncSession, modelo: Type, ids: List[int
 
 async def asignar_campo(
     session: AsyncSession,
-    modelo: Type,
-    ids: List[int],
+    modelo: type,
+    ids: list[int],
     campo: str,
     valor,
     incluir_historico: bool,

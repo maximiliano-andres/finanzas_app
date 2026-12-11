@@ -10,8 +10,8 @@ from datetime import datetime
 
 import pytest
 
-from app.infrastructure.security.hashing import hash_password, verify_password
 from app.infrastructure.db.db_seed import CUENTAS_PRUEBA_COMPROMETIDAS
+from app.infrastructure.security.hashing import hash_password, verify_password
 from tests.integration.conftest import (
     API,
     PASSWORD,
@@ -33,6 +33,7 @@ def _run_with_fresh_engine(monkeypatch, coro_factory):
         create_async_engine,
     )
     from sqlalchemy.pool import NullPool
+
     import app.infrastructure.db.db_seed as seed
 
     async def run():

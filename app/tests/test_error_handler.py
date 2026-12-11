@@ -6,17 +6,13 @@ Instala pytest primero:
     pip install pytest pytest-asyncio httpx
 """
 
-import pytest
-from fastapi.testclient import TestClient
-from pathlib import Path
 import sys
+from pathlib import Path
 
 # Agregar el directorio app al path
 sys.path.insert(0, str(Path(__file__).parent / "app"))
 
-from main import app
-from infrastructure.middleware.error_handler import ErrorHandler, ErrorCode
-
+from infrastructure.middleware.error_handler import ErrorCode, ErrorHandler
 
 # ============================================================================
 # TESTS DE CONFIGURACIÓN

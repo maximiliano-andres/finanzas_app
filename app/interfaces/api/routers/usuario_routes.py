@@ -1,20 +1,20 @@
-from fastapi import APIRouter, Request, Depends, HTTPException
-from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.templating import Jinja2Templates
-from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from sqlalchemy.orm import joinedload
 from sqlalchemy.exc import IntegrityError
-from app.infrastructure.utils.logger_personalizado import setup_logger
-from app.infrastructure.utils.response_wrapper import success_response, error_response
-from app.infrastructure.db.database import get_db
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import joinedload
+
+from app.domain.dto.usuariosDTO import UsuariosIn, UsuariosOut
 from app.domain.models.tabla_usuarios import Usuarios
-from app.domain.dto.usuariosDTO import UsuariosOut, UsuariosIn
 from app.domain.services.usuario_service import crear_usuario_service
-from app.infrastructure.security.auth_token_roles import get_current_user, require_admin
+from app.infrastructure.db.database import get_db
+from app.infrastructure.security.auth_token_roles import require_admin
 from app.infrastructure.security.hashing import hash_password
+from app.infrastructure.utils.logger_personalizado import setup_logger
+from app.infrastructure.utils.response_wrapper import error_response, success_response
 
 logger = setup_logger("USUARIOS ROUTES")
 
@@ -77,13 +77,13 @@ async def crear_usuario(
             "temp_password": temp_password,
         }
     except IntegrityError as e:
-        logger.error(f"Error de integridad al crear usuario: {str(e)}")
+        logger.error(f"Error de integridad al crear usuario: {e!s}")
         # Hacer rollback de seguridad si ocurre un error de la bd y la sesion no estuviera cerrada
         await session.rollback()
         raise HTTPException(status_code=400, detail="El RUT o Email ya existe")
 
     except Exception as e:
-        logger.error(f"Error al crear usuario: {str(e)}")
+        logger.error(f"Error al crear usuario: {e!s}")
         raise
 
 
@@ -135,7 +135,9 @@ async def restablecer_password_usuario(
     El administrador nunca visualiza la contraseña.
     """
     from datetime import datetime
+
     from sqlalchemy import delete
+
     from app.domain.models.tabla_dispositivos_confianza import DispositivosConfianza
     from app.domain.services.usuario_service import generar_password_temporal
 
@@ -203,8 +205,8 @@ async def send_temp_password_email(
 
     try:
         from app.infrastructure.mailing.email_service import (
-            send_email_async,
             generate_temp_password_email_template,
+            send_email_async,
         )
 
         html = generate_temp_password_email_template(
@@ -281,8 +283,9 @@ async def modificar_usuario(
         usuario.hashed_password = hash_password(data.password)
 
     # Manejar obras:
-    from app.domain.models.tabla_usuarios_obras import UsuariosObras
     from sqlalchemy import delete, insert
+
+    from app.domain.models.tabla_usuarios_obras import UsuariosObras
 
     # Limpiar obras antiguas
     await session.execute(

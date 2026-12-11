@@ -1,7 +1,9 @@
 import os
+
 import redis.asyncio as redis
-from app.infrastructure.utils.logger_personalizado import setup_logger
 from dotenv import load_dotenv
+
+from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("REDIS_SERVICE")
 load_dotenv()

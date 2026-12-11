@@ -1,11 +1,10 @@
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import HTTPException
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
-from fastapi import HTTPException, status
 
 from app.domain.models.tabla_usuarios import Usuarios
 from app.infrastructure.security.hashing import verify_password
-
 from app.infrastructure.security.jwt_handler import (
     create_access_token,
     create_refresh_token,

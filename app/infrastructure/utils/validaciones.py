@@ -1,7 +1,7 @@
 # app/domain/validators/validators.py
 import re
-from pydantic import field_validator
 
+from pydantic import field_validator
 
 NAME_REGEX = re.compile(r"^[A-Za-zÁÉÍÓÚáéíóúÑñ\s'-]{2,50}$")
 PASSWORD_MIN_LENGTH = 8

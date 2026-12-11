@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+
 from app.infrastructure.utils.validaciones import validate_password
 
 

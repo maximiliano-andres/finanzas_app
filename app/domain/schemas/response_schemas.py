@@ -1,7 +1,7 @@
-from typing import Any, Optional, Generic, TypeVar
-from pydantic import BaseModel, Field
-from datetime import datetime
 from enum import Enum
+from typing import Generic, TypeVar
+
+from pydantic import BaseModel, Field
 
 
 class ResponseStatus(str, Enum):
@@ -16,7 +16,7 @@ class ErrorDetail(BaseModel):
 
     code: str = Field(..., description="Código del error")
     message: str = Field(..., description="Mensaje descriptivo del error")
-    field: Optional[str] = Field(
+    field: str | None = Field(
         None, description="Campo relacionado al error (si aplica)"
     )
 
@@ -30,10 +30,10 @@ class APIResponse(BaseModel, Generic[T]):
     path: str = Field(..., description="Ruta de la solicitud")
     method: str = Field(..., description="Método HTTP de la solicitud")
     message: str = Field(..., description="Mensaje descriptivo")
-    data: Optional[T] = Field(
+    data: T | None = Field(
         None, description="Datos de la respuesta (solo en success)"
     )
-    errors: Optional[list[ErrorDetail]] = Field(
+    errors: list[ErrorDetail] | None = Field(
         None, description="Detalles de errores (solo en error)"
     )
 

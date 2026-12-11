@@ -1,7 +1,8 @@
 from pydantic import BaseModel, ConfigDict
+
 from app.infrastructure.utils.validaciones import (
-    validate_carateres_limites_150,
     validate_carateres_limites_20,
+    validate_carateres_limites_150,
 )
 
 

@@ -3,17 +3,18 @@ Middleware centralizado para el manejo de errores HTTP y excepciones.
 Renderiza templates HTML personalizados para cada tipo de error.
 """
 
-from fastapi import Request
-from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.exceptions import HTTPException as StarletteHTTPException
-from fastapi.exceptions import RequestValidationError
-from fastapi.templating import Jinja2Templates
 from pathlib import Path
-from app.infrastructure.utils.logger_personalizado import setup_logger
-from app.infrastructure.middleware.error_handler import ErrorHandler
-from app.infrastructure.utils.response_wrapper import error_response
 
+from fastapi import Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.base import BaseHTTPMiddleware
+
+from app.infrastructure.middleware.error_handler import ErrorHandler
+from app.infrastructure.utils.logger_personalizado import setup_logger
+from app.infrastructure.utils.response_wrapper import error_response
 
 logger = setup_logger("ERROR_MIDDLEWARE")
 
@@ -102,7 +103,7 @@ class ErrorMiddleware(BaseHTTPMiddleware):
             return self._render_error_template(request, e.status_code)
 
         except RequestValidationError as e:
-            logger.error(f"Error de validación: {str(e)}")
+            logger.error(f"Error de validación: {e!s}")
             if self._is_api_route(request):
                 return JSONResponse(
                     status_code=422,
@@ -118,7 +119,7 @@ class ErrorMiddleware(BaseHTTPMiddleware):
         except Exception as e:
             status_code = ErrorHandler.detect_error_code_from_exception(e)
             logger.error(
-                f"Excepción capturada ({status_code}): {type(e).__name__} - {str(e)}"
+                f"Excepción capturada ({status_code}): {type(e).__name__} - {e!s}"
             )
 
             if self._is_api_route(request):
@@ -187,7 +188,7 @@ class ErrorMiddleware(BaseHTTPMiddleware):
             )
         except Exception as e:
             # Fallback si el template no existe
-            logger.error(f"Error al renderizar template {template}: {str(e)}")
+            logger.error(f"Error al renderizar template {template}: {e!s}")
             return templates.TemplateResponse(
                 "error_500.html",
                 {"request": request, "status_code": 500},

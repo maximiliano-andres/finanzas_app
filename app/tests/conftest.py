@@ -1,9 +1,9 @@
-import pytest
-from unittest.mock import AsyncMock, MagicMock
-from fastapi.testclient import TestClient
-
 # Mock missing dependencies
 import sys
+from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+from fastapi.testclient import TestClient
 
 sys.modules["argon2"] = MagicMock()
 sys.modules["argon2.exceptions"] = MagicMock()
@@ -14,10 +14,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from app.main import app
-from app.infrastructure.db.database import get_db, init_db, close_db
-from app.infrastructure.db.db_seed import seed_data
+from app.infrastructure.db.database import get_db
 from app.infrastructure.security.auth_token_roles import get_current_user
+from app.main import app
 
 # Mock Global Data
 MOCK_USER = {

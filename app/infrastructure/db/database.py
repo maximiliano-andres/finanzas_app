@@ -1,19 +1,17 @@
 import os
-from typing import AsyncGenerator, Optional
-from dotenv import load_dotenv
+from collections.abc import AsyncGenerator
 
+from dotenv import load_dotenv
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
-    AsyncSession,
     AsyncEngine,
-    create_async_engine,
+    AsyncSession,
     async_sessionmaker,
+    create_async_engine,
 )
 from sqlalchemy.orm import declarative_base
-from sqlalchemy.pool import NullPool
-from sqlalchemy import text
 
 from app.infrastructure.utils.logger_personalizado import setup_logger
-from app.infrastructure.security.auth_token_roles import get_current_user
 
 logger = setup_logger("DATABASE")
 

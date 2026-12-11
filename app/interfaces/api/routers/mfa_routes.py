@@ -1,23 +1,21 @@
-from fastapi import APIRouter, Depends, Request, Response, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from datetime import datetime
 import asyncio
 import secrets
+from datetime import datetime
 
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.domain.models.tabla_usuarios import Usuarios
 from app.infrastructure.db.database import get_db
 from app.infrastructure.security.auth_token_roles import get_current_user
 from app.infrastructure.security.jwt_handler import (
-    create_token,
     ACCESS_TOKEN_EXPIRE,
-    verify_token,
+    create_token,
 )
-from app.domain.models.tabla_usuarios import Usuarios
-from app.infrastructure.utils.response_wrapper import (
-    success_response,
-    error_response as _error_body,
-)
-from fastapi.responses import JSONResponse
+from app.infrastructure.utils.response_wrapper import error_response as _error_body
+from app.infrastructure.utils.response_wrapper import success_response
 
 
 def error_response(message: str, request=None, status_code: int = 400) -> JSONResponse:
@@ -28,42 +26,36 @@ def error_response(message: str, request=None, status_code: int = 400) -> JSONRe
     )
 
 
-from app.infrastructure.utils.logger_personalizado import setup_logger
-
 from app.domain.dto.mfaDTO import (
-    MFASetupResponse,
-    MFAVerifyRequest,
-    MFAVerifyResponse,
     MFABackupVerifyRequest,
     MFAStatusResponse,
+    MFAVerifyRequest,
 )
-
 from app.domain.services.two_factor import (
-    generate_totp_secret,
-    encrypt_secret,
     decrypt_secret,
-    verify_totp,
+    encrypt_secret,
     generate_backup_codes,
-    verify_and_consume_backup_code,
-    get_provisioning_uri,
     generate_qr_base64,
+    generate_totp_secret,
+    get_provisioning_uri,
+    verify_and_consume_backup_code,
+    verify_totp,
 )
-
-from app.infrastructure.security.redis_service import (
-    increment_mfa_attempts,
-    is_mfa_locked,
-    clear_mfa_attempts,
-    store_email_otp,
-    get_email_otp,
-    delete_email_otp,
-    check_email_otp_rate_limit,
-)
-
 from app.infrastructure.mailing.email_service import (
-    send_email_async,
     generate_activation_email_template,
     generate_otp_email_template,
+    send_email_async,
 )
+from app.infrastructure.security.redis_service import (
+    check_email_otp_rate_limit,
+    clear_mfa_attempts,
+    delete_email_otp,
+    get_email_otp,
+    increment_mfa_attempts,
+    is_mfa_locked,
+    store_email_otp,
+)
+from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("MFA_ROUTES")
 router = APIRouter(prefix="/flujopago/gestion-pagos/v1")
@@ -116,9 +108,11 @@ async def register_trusted_device_if_requested(
 
     import uuid
     from datetime import datetime, timedelta
+
     import jwt
+
     from app.domain.models.tabla_dispositivos_confianza import DispositivosConfianza
-    from app.infrastructure.security.jwt_handler import SECRET_KEY, ALGORITHM
+    from app.infrastructure.security.jwt_handler import ALGORITHM, SECRET_KEY
 
     device_uuid = str(uuid.uuid4())
     expires_at = datetime.utcnow() + timedelta(days=30)
@@ -608,8 +602,9 @@ async def mfa_disable(
     usuario.mfa_backup_codes = None
 
     # Revocar todos los dispositivos de confianza
-    from app.domain.models.tabla_dispositivos_confianza import DispositivosConfianza
     from sqlalchemy import delete
+
+    from app.domain.models.tabla_dispositivos_confianza import DispositivosConfianza
 
     await session.execute(
         delete(DispositivosConfianza).where(DispositivosConfianza.usuario_id == user_id)
@@ -685,7 +680,8 @@ async def revoke_trusted_device(
     if trusted_device_jwt:
         try:
             import jwt
-            from app.infrastructure.security.jwt_handler import SECRET_KEY, ALGORITHM
+
+            from app.infrastructure.security.jwt_handler import ALGORITHM, SECRET_KEY
 
             cookie_payload = jwt.decode(
                 trusted_device_jwt, SECRET_KEY, algorithms=[ALGORITHM]

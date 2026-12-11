@@ -1,27 +1,25 @@
-from fastapi import APIRouter, Request, Depends, HTTPException, UploadFile, File, Form
-from fastapi.responses import HTMLResponse
-from fastapi.templating import Jinja2Templates
-from pathlib import Path
-from typing import List, Optional
-import json
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from app.infrastructure.utils.logger_personalizado import setup_logger
-from app.infrastructure.utils.pdf_utils import optimizar_y_guardar_pdf, eliminar_pdf
 from datetime import date
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.infrastructure.utils.logger_personalizado import setup_logger
+from app.infrastructure.utils.pdf_utils import eliminar_pdf, optimizar_y_guardar_pdf
 
 logger = setup_logger("TODAS SOLICITUDES ROUTES")
-from app.infrastructure.db.database import get_db
-from app.domain.models.tabla_todas_solicitudes import Tabla_Todas_Solicitudes
 from app.domain.dto.todas_solicitudesDTO import (
-    Todas_SolicitudesOut,
     Todas_SolicitudesIn,
+    Todas_SolicitudesOut,
     Todas_SolicitudesUpdate,
 )
+from app.domain.models.tabla_todas_solicitudes import Tabla_Todas_Solicitudes
 from app.domain.services.todas_solicitudes import (
-    crear_todas_solicitudes_service,
     actualizar_todas_solicitudes_service,
+    crear_todas_solicitudes_service,
 )
+from app.infrastructure.db.database import get_db
 from app.infrastructure.security.auth_token_roles import (
     get_current_user,
 )  # requiere token
@@ -35,7 +33,6 @@ from app.infrastructure.security.permisos import (
     puede_modificar_solicitud,
     transicion_permitida_para_dueno,
 )
-from app.domain.models.tabla_recepcionados import Tabla_Recepcionados
 
 logger = setup_logger("TODAS SOLICITUDES ROUTES")
 
@@ -92,9 +89,8 @@ async def obtener_todas_solicitudes(
         "Subgerente de Capital Humano",
         "Jefe de Finanzas",
     ]:
-        from sqlalchemy import or_
-        from app.domain.models.tabla_usuarios_obras import UsuariosObras
         from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
+        from app.domain.models.tabla_usuarios_obras import UsuariosObras
 
         obras_usuario = await session.execute(
             select(ProcesosAuxiliares.detalle)
@@ -131,8 +127,8 @@ async def obtener_todas_solicitudes(
 async def crear_todas_solicitudes(
     solicitante: str = Form(...),
     fecha_solicitud: date = Form(...),
-    folio: List[str] = Form(...),  # Siempre se recibe como lista
-    montos_por_folio: List[float] = Form(default=[]),  # Corresponde a folios_monto[]
+    folio: list[str] = Form(...),  # Siempre se recibe como lista
+    montos_por_folio: list[float] = Form(default=[]),  # Corresponde a folios_monto[]
     empresa: str = Form(...),
     obra: str = Form(...),  # Nuevo campo
     proceso: str = Form(...),
@@ -144,11 +140,11 @@ async def crear_todas_solicitudes(
     auxiliar: str = Form(...),
     fecha_de_pago: date = Form(...),
     unidad_de_negocio: str = Form(...),
-    glosa: Optional[str] = Form(None),
-    observaciones: Optional[str] = Form(None),
-    estado: Optional[str] = Form(None),
-    forma_pago: List[str] = Form(default=[]),
-    pdfs: List[UploadFile] = File([]),
+    glosa: str | None = Form(None),
+    observaciones: str | None = Form(None),
+    estado: str | None = Form(None),
+    forma_pago: list[str] = Form(default=[]),
+    pdfs: list[UploadFile] = File([]),
     current_user: dict = Depends(get_current_user),
     session: AsyncSession = Depends(get_db),
 ):
@@ -167,8 +163,8 @@ async def crear_todas_solicitudes(
         "Jefe de Finanzas",
         "Jefe de Recursos Humanos",
     ]:
-        from app.domain.models.tabla_usuarios_obras import UsuariosObras
         from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
+        from app.domain.models.tabla_usuarios_obras import UsuariosObras
 
         user_id_check = int(current_user.get("sub"))
         obras_usuario = await session.execute(
@@ -295,9 +291,9 @@ async def crear_todas_solicitudes(
     try:
         data_dto = Todas_SolicitudesIn(**data_dict)
     except Exception as e:
-        logger.error(f"Error validando DTO: {str(e)}")
+        logger.error(f"Error validando DTO: {e!s}")
         await _descartar_pdfs_guardados()
-        raise HTTPException(status_code=400, detail=f"Validación fallida: {str(e)}")
+        raise HTTPException(status_code=400, detail=f"Validación fallida: {e!s}")
 
     todas_solicitudes, error = await crear_todas_solicitudes_service(data_dto, session)
     if error:
@@ -447,7 +443,7 @@ async def agregar_pdf_a_solicitud(
     except Exception as e:
         logger.error(f"Error al agregar PDF a solicitud {id}: {e}")
         raise HTTPException(
-            status_code=500, detail=f"Error al procesar el PDF: {str(e)}"
+            status_code=500, detail=f"Error al procesar el PDF: {e!s}"
         )
 
 
@@ -529,7 +525,7 @@ async def eliminar_pdf_de_solicitud(
     except Exception as e:
         logger.error(f"Error al eliminar PDF de solicitud {id}: {e}")
         raise HTTPException(
-            status_code=500, detail=f"Error al eliminar el PDF: {str(e)}"
+            status_code=500, detail=f"Error al eliminar el PDF: {e!s}"
         )
 
 
@@ -585,7 +581,6 @@ async def eliminar_todas_solicitudes(
     if not todas_solicitudes:
         raise HTTPException(status_code=404, detail="Solicitud no encontrada")
 
-    import os
 
     # [DEBUG] logger.debug(f"Ruta de eliminación alcanzada para solicitud {id}. CWD: {os.getcwd()}")
     # Eliminar PDFs asociados antes de borrar el registro (Solo si NO se solicita preservarlos)

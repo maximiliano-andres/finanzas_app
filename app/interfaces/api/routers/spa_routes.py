@@ -19,7 +19,6 @@ El frontend original (Jinja2 + JS vanilla) fue retirado: las URLs antiguas redir
 """
 
 from pathlib import Path
-from typing import Dict
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
@@ -59,7 +58,7 @@ def spa_redirect(request: Request, spa_path: str) -> RedirectResponse:
 
 
 @router.get("/session", tags=["Auth"])
-async def current_session(current_user: Dict = Depends(get_current_user)):
+async def current_session(current_user: dict = Depends(get_current_user)):
     return {k: current_user.get(k) for k in PUBLIC_CLAIMS}
 
 

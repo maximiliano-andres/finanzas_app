@@ -1,12 +1,13 @@
-from fastapi import Request, HTTPException, status, Depends
-from typing import Dict, Optional
+
+from fastapi import Depends, HTTPException, Request, status
+
 from app.infrastructure.security.jwt_handler import verify_token
 from app.infrastructure.utils.logger_personalizado import setup_logger
 
 logger = setup_logger("AUTH_TOKEN_ROLES")
 
 
-async def get_current_user(request: Request) -> Dict:
+async def get_current_user(request: Request) -> dict:
     """
     Dependency para obtener el usuario actual desde el token JWT.
 
@@ -27,7 +28,7 @@ async def get_current_user(request: Request) -> Dict:
     Returns:
         Dict: Payload del token decodificado conteniendo las claims del usuario autenticado (id, email, rol, etc.).
     """
-    token: Optional[str] = None
+    token: str | None = None
 
     # 1. Intentar obtener el token del header Authorization (Prioridad para evitar conflictos entre pestañas)
     auth_header = request.headers.get("Authorization")
@@ -84,7 +85,7 @@ async def require_role(required_roles: list[str]):
         Callable: Función de dependencia asíncrona `role_checker` compatible con Depends().
     """
 
-    async def role_checker(current_user: Dict = Depends(get_current_user)) -> Dict:
+    async def role_checker(current_user: dict = Depends(get_current_user)) -> dict:
         user_role = current_user.get("rol_nombre")
 
         if user_role not in required_roles:
@@ -106,15 +107,15 @@ async def require_role(required_roles: list[str]):
 
 
 # Shortcuts para roles comunes
-async def require_admin(current_user: Dict = Depends(get_current_user)) -> Dict:
+async def require_admin(current_user: dict = Depends(get_current_user)) -> dict:
     """Dependency que requiere rol de Administrador"""
     checker = await require_role(["Administrador"])
     return await checker(current_user)
 
 
 async def require_admin_or_supervisor(
-    current_user: Dict = Depends(get_current_user),
-) -> Dict:
+    current_user: dict = Depends(get_current_user),
+) -> dict:
     """Dependency que requiere rol de Administrador o Supervisor"""
     checker = await require_role(["Administrador", "Supervisor"])
     return await checker(current_user)

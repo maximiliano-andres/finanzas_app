@@ -1,10 +1,12 @@
 # schemas.py
+from enum import Enum
+
 from pydantic import BaseModel, ConfigDict
+
 from app.infrastructure.utils.validaciones import (
     validate_carateres_limites_20,
     validate_carateres_limites_150,
 )
-from enum import Enum
 
 
 class EstadoSolicitudProcesosAuxiliares(str, Enum):

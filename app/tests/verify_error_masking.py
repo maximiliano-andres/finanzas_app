@@ -1,17 +1,17 @@
 import asyncio
-from unittest.mock import MagicMock, AsyncMock
-from fastapi import Request
-from starlette.responses import JSONResponse
 import json
 
 # mock requirements
 import sys
 from pathlib import Path
+from unittest.mock import MagicMock
+
+from fastapi import Request
+from starlette.responses import JSONResponse
 
 sys.path.append(str(Path(__file__).parent.parent))
 
 from app.infrastructure.middleware.error_middleware import ErrorMiddleware
-from app.infrastructure.middleware.error_handler import ErrorHandler
 
 
 async def test_error_masking():
@@ -54,7 +54,7 @@ async def test_error_masking():
             )
 
     except Exception as e:
-        print(f"❌ ERROR durante la ejecución del test: {str(e)}")
+        print(f"❌ ERROR durante la ejecución del test: {e!s}")
 
 
 if __name__ == "__main__":

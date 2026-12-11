@@ -1,16 +1,17 @@
+from datetime import date
+
 from sqlalchemy import (
-    Column,
     BigInteger,
-    String,
-    ForeignKey,
-    DateTime,
+    Boolean,
+    Column,
     Date,
+    ForeignKey,
     Integer,
     Numeric,
-    Boolean,
+    String,
 )
+
 from app.infrastructure.db.database import Base
-from datetime import date
 
 
 # esta tabla hace referencia a Recepcionados

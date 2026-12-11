@@ -1,9 +1,8 @@
 # schemas.py
-from pydantic import BaseModel, ConfigDict
-from datetime import datetime, date
-from pydantic import Field
-
+from datetime import date, datetime
 from enum import Enum
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class EstadoSolicitud(str, Enum):

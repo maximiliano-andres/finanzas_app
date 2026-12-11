@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from tests.integration.conftest import API, PASSWORD, data_of, message_of
+from tests.integration.conftest import API, PASSWORD, data_of
 
 
 def nuevo(**kw):
