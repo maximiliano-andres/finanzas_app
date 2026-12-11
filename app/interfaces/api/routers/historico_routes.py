@@ -141,7 +141,7 @@ async def obtener_historico_solicitud(
         logger.error(f"Error al obtener histórico de solicitud {id_solicitud}: {e!s}")
         raise HTTPException(
             status_code=500, detail=f"Error al obtener histórico: {e!s}"
-        )
+        ) from e
 
 
 @router.get(
@@ -218,7 +218,7 @@ async def obtener_todo_historico(
 
     query = query.order_by(TablaHistorico.fecha_registro_historico.desc())
 
-    historicos, total_count = await paginate_query(
+    historicos, _total_count = await paginate_query(
         query,
         session,
         limit=limit,
@@ -309,7 +309,7 @@ async def obtener_historico_por_estado(
         logger.error(f"Error al obtener histórico por estado: {e!s}")
         raise HTTPException(
             status_code=500, detail=f"Error al obtener histórico: {e!s}"
-        )
+        ) from e
 
 
 @router.get(
@@ -361,7 +361,7 @@ async def obtener_historico_por_solicitante(
         logger.error(f"Error al obtener histórico por solicitante: {e!s}")
         raise HTTPException(
             status_code=500, detail=f"Error al obtener histórico: {e!s}"
-        )
+        ) from e
 
 
 @router.get(
@@ -457,4 +457,4 @@ async def obtener_estadisticas_historico(
         logger.error(f"Error al obtener estadísticas: {e!s}")
         raise HTTPException(
             status_code=500, detail=f"Error al obtener estadísticas: {e!s}"
-        )
+        ) from e

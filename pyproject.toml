@@ -60,3 +60,40 @@ venvPath = "."
 venv = ".venv"
 pythonVersion = "3.11"
 
+[tool.pylint.main]
+source-roots = ["."]
+extension-pkg-allow-list = ["orjson"]
+ignore-paths = ["^app/tests/.*"]
+
+[tool.pylint."messages control"]
+disable = [
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "line-too-long",
+    "invalid-name",
+    "import-outside-toplevel",
+    "wrong-import-position",
+    "wrong-import-order",
+    "duplicate-code",
+    "too-many-locals",
+    "too-many-branches",
+    "too-many-arguments",
+    "too-many-positional-arguments",
+    "too-many-statements",
+    "too-many-return-statements",
+    "too-few-public-methods",
+    "unused-argument",
+    "redefined-builtin",
+    "broad-exception-caught",
+    "broad-exception-raised",
+    "no-else-return",
+    "consider-using-in",
+    "unnecessary-lambda-assignment",
+    "global-statement",
+    "protected-access",
+    "logging-fstring-interpolation",
+    "pointless-string-statement",
+]
+
+

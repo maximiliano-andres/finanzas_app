@@ -49,7 +49,7 @@ async def obtener_procesos_auxiliares(
             UsuariosObras, ProcesosAuxiliares.id == UsuariosObras.obra_id
         ).where(UsuariosObras.usuario_id == user_id)
 
-    procesos_auxiliares, total_count = await paginate_query(
+    procesos_auxiliares, _total_count = await paginate_query(
         query, session, limit=limit, offset=offset
     )
 

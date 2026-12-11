@@ -26,7 +26,7 @@ async def obtener_roles(
     """Obtener todos los roles con soporte de paginación opcional"""
     from app.infrastructure.utils.pagination_utils import paginate_query
 
-    roles, total_count = await paginate_query(
+    roles, _total_count = await paginate_query(
         SELECT_ROLES, session, limit=limit, offset=offset
     )
 

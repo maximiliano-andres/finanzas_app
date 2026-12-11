@@ -5,7 +5,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domain.models.tabla_procesos_auxiliares import ProcesosAuxiliares
 from app.domain.models.tabla_roles import Roles
-from app.domain.models.tabla_usuarios_obras import UsuariosObras  # noqa: F401
+from app.domain.models.tabla_usuarios_obras import (  # noqa: F401  # pylint: disable=unused-import
+    UsuariosObras,
+)
 from app.infrastructure.db.database import Base
 
 

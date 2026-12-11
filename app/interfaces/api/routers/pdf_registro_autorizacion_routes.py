@@ -67,7 +67,7 @@ async def upload_pdf_registro_autorizacion(
         )
     except Exception as e:
         logger.error(f"Error al procesar carga de PDF de autorización: {e}")
-        raise HTTPException(status_code=500, detail="Error al procesar el archivo")
+        raise HTTPException(status_code=500, detail="Error al procesar el archivo") from e
 
     try:
         await asignar_campo(
@@ -85,7 +85,7 @@ async def upload_pdf_registro_autorizacion(
         logger.error(f"Error en transacción de PDF de autorización: {e}")
         raise HTTPException(
             status_code=500, detail="Error al actualizar la base de datos"
-        )
+        ) from e
 
     # Los archivos anteriores se borran solo tras confirmar la BD (antes se borraban primero).
     for anterior in anteriores - {pdf_path}:
@@ -146,7 +146,7 @@ async def delete_pdf_registro_autorizacion(
         )
         raise HTTPException(
             status_code=500, detail="Error al actualizar la base de datos"
-        )
+        ) from e
 
     await eliminar_pdf(pdf_path)
     logger.info(f"PDF de autorización eliminado para {origen} ID {id}: {pdf_path}")

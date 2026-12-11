@@ -50,7 +50,7 @@ logger = setup_logger("MAIN")
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(_app: FastAPI):
     # Startup
     logger.info("=" * 50)
     logger.info("Aplicación iniciando".center(50))

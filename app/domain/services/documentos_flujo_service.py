@@ -41,10 +41,10 @@ def modelo_origen(origen: str | None) -> type:
 def parsear_ids(ids: str) -> list[int]:
     try:
         valores = json.loads(ids)
-    except (json.JSONDecodeError, TypeError):
+    except (json.JSONDecodeError, TypeError) as exc:
         raise HTTPException(
             status_code=400, detail="Formato de IDs inválido (debe ser un JSON array)"
-        )
+        ) from exc
     if not isinstance(valores, list) or not valores:
         raise HTTPException(
             status_code=400, detail="Se requiere una lista de IDs válida"

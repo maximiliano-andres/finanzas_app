@@ -35,14 +35,14 @@ async def test_crear_solicitud_multipart_success(client, mock_db):
         "proceso": "Proceso X",
         "monto": 1500.5,
         "reviso": "Admin",
-        "mes_de_proceso": "Enero",
+        "mes_de_proceso": "ENERO",
         "anio": 2024,
         "cuenta_contable": "600-01",
         "auxiliar": "AUX-01",
         "fecha_de_pago": str(date.today()),
         "unidad_de_negocio": "UNE-1",
         "glosa": "Test Glosa",
-        "forma_pago": ["Transferencia"],
+        "forma_pago": ["DEPOSITO"],
     }
 
     # Mock file
@@ -111,11 +111,10 @@ async def test_crear_solicitud_multipart_success(client, mock_db):
             "/flujopago/gestion-pagos/v1/todas_solicitudes", data=payload, files=files
         )
 
-        # Note: If validation fails in the route before service, we'll see 400
-        assert response.status_code in [200, 400]
-        # If 400, checking the detail to see if it's Pydantic validation error
-        if response.status_code == 400:
-            print(f"Validation Error: {response.json()}")
+        assert response.status_code == 200, response.text
+        assert response.json()["data"]["folio"] == "F-001"
+        mock_pdf_util.assert_called_once()
+        mock_service.assert_called_once()
 
 
 @pytest.mark.asyncio

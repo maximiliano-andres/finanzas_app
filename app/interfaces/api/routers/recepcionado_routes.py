@@ -67,21 +67,6 @@ async def obtener_recepcionado(
     user_id = int(current_user["sub"])
 
     # Reconstrucción de nombre completo para coincidir con el campo solicitante (incluso con dobles espacios)
-    full_name_parts = [
-        current_user.get("primer_nombre", ""),
-        current_user.get("segundo_nombre", ""),
-        current_user.get("primer_apellido", ""),
-        current_user.get("segundo_apellido", ""),
-    ]
-    # Reconstrucción exacta del formato con posibles dobles espacios si faltan nombres
-    user_name_full = " ".join(
-        str(part) if part else "" for part in full_name_parts
-    ).strip()
-    # Versión normalizada sin dobles espacios para fallback
-    user_name_normalized = " ".join(
-        filter(None, [str(p) for p in full_name_parts])
-    ).strip()
-
     role = current_user.get("rol_nombre")
     cargo = current_user.get("cargo")
 
@@ -137,7 +122,7 @@ async def obtener_recepcionado(
             else:
                 query = query.where(false())
 
-    recepcionados, total_count = await paginate_query(
+    recepcionados, _total_count = await paginate_query(
         query, session, limit=limit, offset=offset
     )
 
@@ -329,7 +314,7 @@ async def reenviar_recepcionado(
         raise HTTPException(
             status_code=400,
             detail="Error al procesar la solicitud: datos inválidos para el registro.",
-        )
+        ) from e
 
 
 # Ruta para agregar un PDF a un campo específico de recepcionado
@@ -403,7 +388,9 @@ async def agregar_pdf_a_recepcionado(
 
     except Exception as e:
         logger.error(f"Error al agregar PDF a recepcionado {id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Error al procesar el PDF: {e!s}")
+        raise HTTPException(
+            status_code=500, detail=f"Error al procesar el PDF: {e!s}"
+        ) from e
 
 
 @router.delete("/recepcionado/{id}/pdf", tags=["Recepcionado"])
@@ -468,4 +455,6 @@ async def eliminar_pdf_de_recepcionado(
 
     except Exception as e:
         logger.error(f"Error al eliminar PDF de recepcionado {id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Error al eliminar el PDF: {e!s}")
+        raise HTTPException(
+            status_code=500, detail=f"Error al eliminar el PDF: {e!s}"
+        ) from e

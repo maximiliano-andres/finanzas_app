@@ -69,9 +69,9 @@ class UsuariosOut(BaseModel):
     @computed_field
     @property
     def rol_nombre(self) -> str:
-        return self.rol.nombre if self.rol else "Desconocido"
+        return self.rol.nombre if self.rol else "Desconocido"  # pylint: disable=no-member
 
     @computed_field
     @property
     def obras_ids(self) -> list[int]:
-        return [obra.id for obra in self.obras] if self.obras else []
+        return [obra.id for obra in self.obras] if self.obras else []  # pylint: disable=not-an-iterable

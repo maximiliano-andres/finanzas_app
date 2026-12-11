@@ -134,7 +134,7 @@ async def check_folio_exists_global(
                             True,
                             f"El folio '{folio}' ya existe en {tabla.__tablename__}.",
                         )
-                except:
+                except Exception:
                     if row.folio == folio:
                         return (
                             True,
@@ -398,7 +398,7 @@ async def actualizar_todas_solicitudes_service(
         import orjson
 
         current_folios_list = []
-        for i, num in enumerate(["uno", "dos", "tres", "cuatro", "cinco"]):
+        for num in ["uno", "dos", "tres", "cuatro", "cinco"]:
             f_key = f"folio_{num}"
             # Prioridad: update_data > objeto_actual
             val = update_data.get(f_key, getattr(solicitud_actual_obj, f_key, None))

@@ -29,7 +29,7 @@ async def obtener_empresas(
     """Obtener todas las empresas con soporte de paginación opcional"""
     from app.infrastructure.utils.pagination_utils import paginate_query
 
-    empresas, total_count = await paginate_query(
+    empresas, _total_count = await paginate_query(
         SELECT_EMPRESAS, session, limit=limit, offset=offset
     )
 
@@ -49,8 +49,6 @@ async def crear_empresa(
     empresa, error = await crear_empresa_service(data, session)
 
     if error:
-        from fastapi import HTTPException
-
         raise HTTPException(status_code=400, detail=error)
 
     logger.info(f"===> Empresa creada exitosamente: {empresa}")
@@ -97,12 +95,12 @@ async def modificar_empresa(
 
     try:
         await session.commit()
-    except IntegrityError:
+    except IntegrityError as exc:
         # AUDITORÍA H-11: nombre/código ya usados por otra empresa → antes 500 genérico.
         await session.rollback()
         raise HTTPException(
             status_code=400, detail="El nombre o código de empresa ya está registrado"
-        )
+        ) from exc
 
     logger.info(f"===> Empresa modificada exitosamente: {empresa}")
 

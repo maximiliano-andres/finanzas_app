@@ -107,7 +107,7 @@ async def register_trusted_device_if_requested(
         return
 
     import uuid
-    from datetime import datetime, timedelta
+    from datetime import timedelta
 
     import jwt
 

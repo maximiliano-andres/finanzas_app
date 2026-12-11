@@ -29,12 +29,12 @@ async def crear_empresa_service(data: EmpresasIn, session: AsyncSession):
     try:
         result = await session.execute(stmt)
         await session.commit()
-    except IntegrityError:
+    except IntegrityError as exc:
         # AUDITORÍA H-11: solo se validaba el nombre; el código duplicado (UNIQUE) terminaba en 500 genérico.
         await session.rollback()
         raise HTTPException(
             status_code=400,
             detail=f"El código de empresa '{data.codigo}' ya está registrado",
-        )
+        ) from exc
 
     return result.scalar_one(), None

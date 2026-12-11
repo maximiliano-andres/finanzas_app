@@ -53,7 +53,7 @@ async def upload_pdf_firmado(
         )
     except Exception as e:
         logger.error(f"Error al procesar carga de PDF firmado: {e}")
-        raise HTTPException(status_code=500, detail="Error al procesar el archivo")
+        raise HTTPException(status_code=500, detail="Error al procesar el archivo") from e
 
     try:
         # Igual que antes, la carga no modifica el histórico (solo la eliminación lo limpia).
@@ -72,7 +72,7 @@ async def upload_pdf_firmado(
         logger.error(f"Error en transacción de actualización de PDF firmado: {e}")
         raise HTTPException(
             status_code=500, detail="Error al actualizar la base de datos"
-        )
+        ) from e
 
     logger.info(
         f"PDF firmado cargado y asociado a {len(solicitud_ids)} registros ({origen}): {pdf_path}"
@@ -119,7 +119,7 @@ async def delete_pdf_firmado(
         logger.error(f"Error en transacción de eliminación de PDF firmado ID {id}: {e}")
         raise HTTPException(
             status_code=500, detail="Error al actualizar la base de datos"
-        )
+        ) from e
 
     await eliminar_pdf(pdf_path)
     logger.info(f"PDF firmado eliminado para {origen} ID {id}: {pdf_path}")

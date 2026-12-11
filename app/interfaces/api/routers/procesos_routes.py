@@ -29,7 +29,7 @@ async def obtener_procesos(
     """Obtener todos los procesos con soporte de paginación opcional"""
     from app.infrastructure.utils.pagination_utils import paginate_query
 
-    procesos, total_count = await paginate_query(
+    procesos, _total_count = await paginate_query(
         SELECT_PROCESOS, session, limit=limit, offset=offset
     )
 

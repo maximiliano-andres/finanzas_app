@@ -40,7 +40,7 @@ async def obtener_usuarios(
     """Obtener todos los usuarios desde la base de datos con soporte de paginación opcional"""
     from app.infrastructure.utils.pagination_utils import paginate_query
 
-    usuarios, total_count = await paginate_query(
+    usuarios, _total_count = await paginate_query(
         SELECT_USUARIOS, session, limit=limit, offset=offset
     )
 
@@ -79,7 +79,7 @@ async def crear_usuario(
         logger.error(f"Error de integridad al crear usuario: {e!s}")
         # Hacer rollback de seguridad si ocurre un error de la bd y la sesion no estuviera cerrada
         await session.rollback()
-        raise HTTPException(status_code=400, detail="El RUT o Email ya existe")
+        raise HTTPException(status_code=400, detail="El RUT o Email ya existe") from e
 
     except Exception as e:
         logger.error(f"Error al crear usuario: {e!s}")
@@ -110,7 +110,7 @@ async def eliminar_usuario(
         raise HTTPException(
             status_code=409,
             detail="No se puede eliminar el usuario porque tiene solicitudes o registros asociados",
-        )
+        ) from e
 
     logger.info(f"===> Usuario eliminado exitosamente: ID {id}")
 
@@ -308,7 +308,7 @@ async def modificar_usuario(
         raise HTTPException(
             status_code=400,
             detail="El RUT o Email ya existe, o el rol/obra indicado no es válido",
-        )
+        ) from e
     await session.refresh(usuario, ["rol", "obras"])
 
     logger.info(f"===> Usuario modificado exitosamente: {usuario.email}")

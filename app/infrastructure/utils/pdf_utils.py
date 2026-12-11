@@ -49,7 +49,7 @@ async def optimizar_y_guardar_pdf(
         # with pikepdf.open(file_content) as pdf:
         with pikepdf.open(BytesIO(file_content)) as pdf:
             # Eliminar metadata innecesaria para reducir tamaño
-            with pdf.open_metadata() as meta:
+            with pdf.open_metadata():
                 pass  # Esto a veces limpia estructuras antiguas según la versión de pikepdf
 
             pdf.save(

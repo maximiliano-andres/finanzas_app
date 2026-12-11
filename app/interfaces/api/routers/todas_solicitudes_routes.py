@@ -60,21 +60,6 @@ async def obtener_todas_solicitudes(
     # Aplicar filtros de seguridad si el usuario no es Admin/Supervisor
     user_id = int(current_user["sub"])
     # Reconstrucción de nombre completo para coincidir con el campo solicitante (incluso con dobles espacios)
-    full_name_parts = [
-        current_user.get("primer_nombre", ""),
-        current_user.get("segundo_nombre", ""),
-        current_user.get("primer_apellido", ""),
-        current_user.get("segundo_apellido", ""),
-    ]
-    # Reconstrucción exacta del formato con posibles dobles espacios si faltan nombres
-    user_name_full = " ".join(
-        str(part) if part else "" for part in full_name_parts
-    ).strip()
-    # Versión normalizada sin dobles espacios para fallback
-    user_name_normalized = " ".join(
-        filter(None, [str(p) for p in full_name_parts])
-    ).strip()
-
     role = current_user.get("rol_nombre")
     cargo = current_user.get("cargo")
 
@@ -113,7 +98,7 @@ async def obtener_todas_solicitudes(
         else:
             query = query.where(false())
 
-    todas_solicitudes, total_count = await paginate_query(
+    todas_solicitudes, _total_count = await paginate_query(
         query, session, limit=limit, offset=offset
     )
 
@@ -293,7 +278,7 @@ async def crear_todas_solicitudes(
     except Exception as e:
         logger.error(f"Error validando DTO: {e!s}")
         await _descartar_pdfs_guardados()
-        raise HTTPException(status_code=400, detail=f"Validación fallida: {e!s}")
+        raise HTTPException(status_code=400, detail=f"Validación fallida: {e!s}") from e
 
     todas_solicitudes, error = await crear_todas_solicitudes_service(data_dto, session)
     if error:
@@ -315,8 +300,6 @@ async def actualizar_todas_solicitudes(
     session: AsyncSession = Depends(get_db),
 ):
     # Validar propiedad del recurso si no es administrador
-    user_id = int(current_user["sub"])
-    user_name = current_user.get("nombre") or current_user.get("primer_nombre")
     role = current_user.get("rol_nombre")
 
     if role not in [
@@ -328,20 +311,6 @@ async def actualizar_todas_solicitudes(
         solicitud = await session.get(Tabla_Todas_Solicitudes, id)
         if not solicitud:
             raise HTTPException(status_code=404, detail="Solicitud no encontrada")
-
-        # Reconstrucción de nombre completo idéntica a obtener_todas_solicitudes
-        full_name_parts = [
-            current_user.get("primer_nombre", ""),
-            current_user.get("segundo_nombre", ""),
-            current_user.get("primer_apellido", ""),
-            current_user.get("segundo_apellido", ""),
-        ]
-        user_name_full = " ".join(
-            str(part) if part else "" for part in full_name_parts
-        ).strip()
-        user_name_normalized = " ".join(
-            filter(None, [str(p) for p in full_name_parts])
-        ).strip()
 
         # Validar por ID o por nombre robusto (retrocompatibilidad y consistencia)
         # AUDITORÍA H-06: la coincidencia por nombre no otorga control sobre registros de un homónimo.
@@ -442,7 +411,9 @@ async def agregar_pdf_a_solicitud(
         raise
     except Exception as e:
         logger.error(f"Error al agregar PDF a solicitud {id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Error al procesar el PDF: {e!s}")
+        raise HTTPException(
+            status_code=500, detail=f"Error al procesar el PDF: {e!s}"
+        ) from e
 
 
 @router.delete("/todas_solicitudes/{id}/pdf", tags=["Todas las solicitudes"])
@@ -522,7 +493,9 @@ async def eliminar_pdf_de_solicitud(
         raise
     except Exception as e:
         logger.error(f"Error al eliminar PDF de solicitud {id}: {e}")
-        raise HTTPException(status_code=500, detail=f"Error al eliminar el PDF: {e!s}")
+        raise HTTPException(
+            status_code=500, detail=f"Error al eliminar el PDF: {e!s}"
+        ) from e
 
 
 @router.delete("/todas_solicitudes/{id}", tags=["Todas las solicitudes"])
@@ -538,8 +511,6 @@ async def eliminar_todas_solicitudes(
         raise HTTPException(status_code=400, detail="ID no proporcionado")
 
     # Validar propiedad del recurso si no es administrador
-    user_id = int(current_user["sub"])
-    user_name = current_user.get("nombre") or current_user.get("primer_nombre")
     role = current_user.get("rol_nombre")
     cargo = current_user.get("cargo")
 
@@ -551,20 +522,6 @@ async def eliminar_todas_solicitudes(
         solicitud_check = await session.get(Tabla_Todas_Solicitudes, id)
         if not solicitud_check:
             raise HTTPException(status_code=404, detail="Solicitud no encontrada")
-
-        # Reconstrucción de nombre completo idéntica a obtener_todas_solicitudes
-        full_name_parts = [
-            current_user.get("primer_nombre", ""),
-            current_user.get("segundo_nombre", ""),
-            current_user.get("primer_apellido", ""),
-            current_user.get("segundo_apellido", ""),
-        ]
-        user_name_full = " ".join(
-            str(part) if part else "" for part in full_name_parts
-        ).strip()
-        user_name_normalized = " ".join(
-            filter(None, [str(p) for p in full_name_parts])
-        ).strip()
 
         # Validar por ID o por nombre robusto
         # AUDITORÍA H-06: la coincidencia por nombre no otorga control sobre registros de un homónimo.
