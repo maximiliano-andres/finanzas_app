@@ -2,6 +2,7 @@
 from pydantic import BaseModel, EmailStr
 from app.infrastructure.utils.validaciones import validate_corporate_email
 
+
 class LoginIn(BaseModel):
     email: EmailStr
     password: str

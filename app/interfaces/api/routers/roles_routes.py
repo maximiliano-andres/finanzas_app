@@ -14,28 +14,26 @@ router = APIRouter(prefix="/flujopago/gestion-pagos/v1")
 
 SELECT_ROLES = select(Roles)
 
+
 @router.get("/roles", tags=["Roles"], response_model=list[RolesOut])
 async def obtener_roles(
     request: Request,
     limit: int | None = None,
     offset: int | None = None,
     current_user: dict = Depends(get_current_user),
-    session: AsyncSession = Depends(get_db)
+    session: AsyncSession = Depends(get_db),
 ):
     """Obtener todos los roles con soporte de paginación opcional"""
     from app.infrastructure.utils.pagination_utils import paginate_query
-    
+
     roles, total_count = await paginate_query(
-        SELECT_ROLES,
-        session,
-        limit=limit,
-        offset=offset
+        SELECT_ROLES, session, limit=limit, offset=offset
     )
-    
+
     # [DEBUG] logger.debug(f"Roles retornados: {len(roles)}/{total_count}")
     return roles
 
-    
+
 '''@router.post("/roles", tags=["Roles"], response_model=RolesOut)
 async def login(request: Request, username: str, password: str):
     """Endpoint de login (ejemplo)"""

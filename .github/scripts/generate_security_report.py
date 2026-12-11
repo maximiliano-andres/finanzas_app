@@ -29,7 +29,9 @@ from reportlab.lib.enums import TA_CENTER
 class SecurityReportGenerator:
     def __init__(self):
         self.timestamp = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S UTC")
-        self.pdf_filename = f"security-report-{datetime.utcnow().strftime('%Y%m%d-%H%M%S')}.pdf"
+        self.pdf_filename = (
+            f"security-report-{datetime.utcnow().strftime('%Y%m%d-%H%M%S')}.pdf"
+        )
         self.vulnerabilities = defaultdict(list)
         self.outdated_packages = []
 
@@ -145,12 +147,12 @@ class SecurityReportGenerator:
         cve = vuln.get("vulnerability_id", "N/A")
         desc = vuln.get("description", "Sin descripción")
         fixed = ", ".join(vuln.get("fixed_versions", [])) or "Ninguna disponible"
-        
+
         info = [
             f"<b>Librería Afectada:</b> {vuln['package']} (v{vuln['current_version']})",
             f"<b>Recomendación (Versión Segura):</b> {fixed}",
             f"<b>CVE Asociado:</b> {cve}",
-            f"<b>Impacto Potencial:</b> {desc}"
+            f"<b>Impacto Potencial:</b> {desc}",
         ]
         return "<br/>".join(info)
 
@@ -211,9 +213,11 @@ class SecurityReportGenerator:
         # --------------------------------------------------
         if self.stats["critical"] > 0:
             story.append(PageBreak())
-            story.append(Paragraph("DETALLE DE VULNERABILIDADES CRÍTICAS", styles["Heading1"]))
+            story.append(
+                Paragraph("DETALLE DE VULNERABILIDADES CRÍTICAS", styles["Heading1"])
+            )
             story.append(Spacer(1, 0.2 * inch))
-            
+
             critical_items = []
             for pkg_name, vulns in self.vulnerabilities.items():
                 for vuln in vulns:
@@ -226,14 +230,14 @@ class SecurityReportGenerator:
                             backColor=colors.HexColor("#ffcdd2"),
                             borderPadding=10,
                             borderColor=colors.HexColor("#d32f2f"),
-                            borderWidth=1
+                            borderWidth=1,
                         )
                         critical_info = self.format_critical_vulnerability(vuln)
                         critical_items.append(
                             ListItem(Paragraph(critical_info, alert_style))
                         )
                         critical_items.append(Spacer(1, 0.1 * inch))
-            
+
             if critical_items:
                 critical_list = ListFlowable(
                     critical_items,
@@ -252,26 +256,34 @@ class SecurityReportGenerator:
 
         recommendations = ListFlowable(
             [
-                ListItem(Paragraph(
-                    "<b>CRÍTICAS:</b> Actualizar inmediatamente (hotfix).",
-                    styles["Normal"]
-                )),
-                ListItem(Paragraph(
-                    "<b>ALTAS:</b> Corregir en el próximo sprint.",
-                    styles["Normal"]
-                )),
-                ListItem(Paragraph(
-                    "<b>MEDIAS:</b> Incluir en mantenimiento planificado.",
-                    styles["Normal"]
-                )),
-                ListItem(Paragraph(
-                    "<b>BAJAS:</b> Monitorear sin urgencia.",
-                    styles["Normal"]
-                )),
-                ListItem(Paragraph(
-                    "<b>DESACTUALIZADAS:</b> Mantener dependencias actualizadas.",
-                    styles["Normal"]
-                )),
+                ListItem(
+                    Paragraph(
+                        "<b>CRÍTICAS:</b> Actualizar inmediatamente (hotfix).",
+                        styles["Normal"],
+                    )
+                ),
+                ListItem(
+                    Paragraph(
+                        "<b>ALTAS:</b> Corregir en el próximo sprint.", styles["Normal"]
+                    )
+                ),
+                ListItem(
+                    Paragraph(
+                        "<b>MEDIAS:</b> Incluir en mantenimiento planificado.",
+                        styles["Normal"],
+                    )
+                ),
+                ListItem(
+                    Paragraph(
+                        "<b>BAJAS:</b> Monitorear sin urgencia.", styles["Normal"]
+                    )
+                ),
+                ListItem(
+                    Paragraph(
+                        "<b>DESACTUALIZADAS:</b> Mantener dependencias actualizadas.",
+                        styles["Normal"],
+                    )
+                ),
             ],
             bulletType="bullet",
             start="circle",
@@ -300,9 +312,11 @@ class SecurityReportGenerator:
         )
 
         self.build_pdf()
-        
+
         if self.stats["critical"] > 0:
-            print(f"❌ ATENCIÓN: Se han detectado {self.stats['critical']} vulnerabilidades CRÍTICAS.")
+            print(
+                f"❌ ATENCIÓN: Se han detectado {self.stats['critical']} vulnerabilidades CRÍTICAS."
+            )
             print("El proceso fallará (exit 1) para bloquear el merge.")
             return self.pdf_filename, False
 

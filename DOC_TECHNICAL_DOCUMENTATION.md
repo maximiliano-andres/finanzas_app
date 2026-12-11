@@ -236,9 +236,11 @@ Gestionado por el context manager `lifespan` de FastAPI en `app/main.py`:
 
 ```python
 async def lifespan(app: FastAPI):
-    await init_db()     # Crea tablas + migraciones idempotentes
-    await seed_data()   # Siembra datos maestros si las tablas están vacías
-    await desactivar_credenciales_de_prueba()  # Neutraliza cuentas de prueba con clave publicada
+    await init_db()  # Crea tablas + migraciones idempotentes
+    await seed_data()  # Siembra datos maestros si las tablas están vacías
+    await (
+        desactivar_credenciales_de_prueba()
+    )  # Neutraliza cuentas de prueba con clave publicada
     await init_redis()  # Inicializa el cliente Redis
     yield
     await close_redis()

@@ -3,10 +3,11 @@ from pydantic import BaseModel, ConfigDict
 from enum import Enum
 from typing import Optional
 
+
 class EstadoSolicitudProcesos(str, Enum):
     Activo = "ACTIVO"
     Inactivo = "INACTIVO"
-    
+
 
 # DTO para crear (input)
 class ProcesosIn(BaseModel):

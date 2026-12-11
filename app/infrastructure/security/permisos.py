@@ -6,14 +6,24 @@ las rutas (listas de roles/cargos de alta visibilidad, propiedad por usuario_id 
 transiciones de estado que el frontend ejecuta) para aplicarlas también en los endpoints que las
 omitían (IDOR / escalamiento en el flujo de aprobación).
 """
+
 from typing import Dict, Optional, Tuple
 
 # Mismas listas usadas por GET /todas_solicitudes, /recepcionado y /historico.
 ROLES_ALTA_VISIBILIDAD = {"Administrador", "Supervisor", "Responsable Finanzas"}
-CARGOS_ALTA_VISIBILIDAD = {"Jefe de Recursos Humanos", "Subgerente de Capital Humano", "Jefe de Finanzas"}
+CARGOS_ALTA_VISIBILIDAD = {
+    "Jefe de Recursos Humanos",
+    "Subgerente de Capital Humano",
+    "Jefe de Finanzas",
+}
 
 # Misma lista usada por PATCH /todas_solicitudes para omitir el control de propiedad.
-ROLES_GESTION_SOLICITUDES = {"Administrador", "Supervisor", "Responsable Finanzas", "Aprobador"}
+ROLES_GESTION_SOLICITUDES = {
+    "Administrador",
+    "Supervisor",
+    "Responsable Finanzas",
+    "Aprobador",
+}
 CARGOS_GESTION_SOLICITUDES = {"Jefe de Finanzas"}
 
 # Misma lista usada por POST /todas_solicitudes para omitir el control de obra.
@@ -38,8 +48,12 @@ def _cargo(user: Dict) -> Optional[str]:
 
 def nombres_usuario(user: Dict) -> Tuple[str, str]:
     """Nombre completo (formato exacto con posibles dobles espacios) y normalizado, igual que los listados."""
-    partes = [user.get("primer_nombre", ""), user.get("segundo_nombre", ""),
-              user.get("primer_apellido", ""), user.get("segundo_apellido", "")]
+    partes = [
+        user.get("primer_nombre", ""),
+        user.get("segundo_nombre", ""),
+        user.get("primer_apellido", ""),
+        user.get("segundo_apellido", ""),
+    ]
     completo = " ".join(str(p) if p else "" for p in partes).strip()
     # AUDITORÍA: el código original hacía str(p) ANTES de filtrar, generando "ana None perez None" cuando
     # faltaba un segundo nombre/apellido; el fallback normalizado nunca coincidía.
@@ -61,10 +75,15 @@ def es_dueno(user: Dict, registro) -> bool:
     """Propiedad por usuario_id o por nombre completo (regla existente de retrocompatibilidad)."""
     if registro is None:
         return False
-    if registro.usuario_id is not None and str(registro.usuario_id) == str(user.get("sub")):
+    if registro.usuario_id is not None and str(registro.usuario_id) == str(
+        user.get("sub")
+    ):
         return True
     completo, normalizado = nombres_usuario(user)
-    return bool(registro.solicitante) and registro.solicitante in {completo, normalizado} - {""}
+    return bool(registro.solicitante) and registro.solicitante in {
+        completo,
+        normalizado,
+    } - {""}
 
 
 async def es_dueno_verificado(session, user: Dict, registro) -> bool:
@@ -76,17 +95,24 @@ async def es_dueno_verificado(session, user: Dict, registro) -> bool:
     """
     if registro is None:
         return False
-    if registro.usuario_id is not None and str(registro.usuario_id) == str(user.get("sub")):
+    if registro.usuario_id is not None and str(registro.usuario_id) == str(
+        user.get("sub")
+    ):
         return True
     if not es_dueno(user, registro):
         return False
     if registro.usuario_id is None:
         return True
     from app.domain.models.tabla_usuarios import Usuarios
+
     autor = await session.get(Usuarios, registro.usuario_id)
     if autor is None:
         return True
-    nombre_autor = " ".join(filter(None, [autor.nombre_1, autor.nombres_2, autor.apellido_1, autor.apellido_2]))
+    nombre_autor = " ".join(
+        filter(
+            None, [autor.nombre_1, autor.nombres_2, autor.apellido_1, autor.apellido_2]
+        )
+    )
     return _norm(nombre_autor) != _norm(registro.solicitante)
 
 
@@ -99,23 +125,42 @@ def condicion_propiedad(modelo, user: Dict):
     from app.domain.models.tabla_usuarios import Usuarios
 
     completo, normalizado = nombres_usuario(user)
-    sql_norm = lambda expr: func.lower(func.regexp_replace(func.trim(expr), r"\s+", " ", "g"))
-    nombre_autor = func.concat_ws(" ", Usuarios.nombre_1, Usuarios.nombres_2, Usuarios.apellido_1, Usuarios.apellido_2)
-    es_homonimo = exists(select(Usuarios.id).where(
-        Usuarios.id == modelo.usuario_id, sql_norm(nombre_autor) == sql_norm(modelo.solicitante)
-    ))
+    sql_norm = lambda expr: func.lower(
+        func.regexp_replace(func.trim(expr), r"\s+", " ", "g")
+    )
+    nombre_autor = func.concat_ws(
+        " ",
+        Usuarios.nombre_1,
+        Usuarios.nombres_2,
+        Usuarios.apellido_1,
+        Usuarios.apellido_2,
+    )
+    es_homonimo = exists(
+        select(Usuarios.id).where(
+            Usuarios.id == modelo.usuario_id,
+            sql_norm(nombre_autor) == sql_norm(modelo.solicitante),
+        )
+    )
     return or_(
         modelo.usuario_id == int(user.get("sub")),
-        and_(modelo.solicitante.in_([completo, normalizado]), or_(modelo.usuario_id.is_(None), not_(es_homonimo))),
+        and_(
+            modelo.solicitante.in_([completo, normalizado]),
+            or_(modelo.usuario_id.is_(None), not_(es_homonimo)),
+        ),
     )
 
 
 def es_alta_visibilidad(user: Dict) -> bool:
-    return _rol(user) in ROLES_ALTA_VISIBILIDAD or _cargo(user) in CARGOS_ALTA_VISIBILIDAD
+    return (
+        _rol(user) in ROLES_ALTA_VISIBILIDAD or _cargo(user) in CARGOS_ALTA_VISIBILIDAD
+    )
 
 
 def gestiona_solicitudes(user: Dict) -> bool:
-    return _rol(user) in ROLES_GESTION_SOLICITUDES or _cargo(user) in CARGOS_GESTION_SOLICITUDES
+    return (
+        _rol(user) in ROLES_GESTION_SOLICITUDES
+        or _cargo(user) in CARGOS_GESTION_SOLICITUDES
+    )
 
 
 def crea_sin_restriccion(user: Dict) -> bool:
@@ -128,12 +173,16 @@ def puede_recepcionar(user: Dict) -> bool:
 
 async def puede_modificar_solicitud(session, user: Dict, solicitud) -> bool:
     """Misma regla que PATCH /todas_solicitudes: gestores del flujo o dueño del registro."""
-    return gestiona_solicitudes(user) or await es_dueno_verificado(session, user, solicitud)
+    return gestiona_solicitudes(user) or await es_dueno_verificado(
+        session, user, solicitud
+    )
 
 
 async def puede_gestionar_recepcionado(session, user: Dict, recepcionado) -> bool:
     """Quien puede VER el recepcionado sin filtros (alta visibilidad) o su dueño."""
-    return es_alta_visibilidad(user) or await es_dueno_verificado(session, user, recepcionado)
+    return es_alta_visibilidad(user) or await es_dueno_verificado(
+        session, user, recepcionado
+    )
 
 
 def puede_gestionar_documentos_flujo(user: Dict) -> bool:

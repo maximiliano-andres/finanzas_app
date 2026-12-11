@@ -17,6 +17,7 @@ Cambios ADITIVOS al backend, introducidos por la migración a React:
 El frontend original (Jinja2 + JS vanilla) fue retirado: las URLs antiguas redirigen a la SPA
 (ver dashboard_routes.py). Rollback: volver a un commit anterior a la migración.
 """
+
 from pathlib import Path
 from typing import Dict
 
@@ -34,8 +35,17 @@ SPA_DIST = Path(__file__).resolve().parents[4] / "frontend" / "dist"
 
 # Claims que el frontend necesita. No se expone el token ni claims internos.
 PUBLIC_CLAIMS = (
-    "sub", "email", "primer_nombre", "segundo_nombre", "primer_apellido",
-    "segundo_apellido", "rol_id", "rol_nombre", "rut", "cargo", "exp",
+    "sub",
+    "email",
+    "primer_nombre",
+    "segundo_nombre",
+    "primer_apellido",
+    "segundo_apellido",
+    "rol_id",
+    "rol_nombre",
+    "rut",
+    "cargo",
+    "exp",
 )
 
 router = APIRouter(prefix=API_PREFIX)
@@ -63,7 +73,9 @@ def _index_response() -> HTMLResponse:
 @router.get("/app/{path:path}", include_in_schema=False)
 async def serve_spa(path: str = ""):
     if not (SPA_DIST / "index.html").is_file():
-        logger.error(f"No existe el build del frontend en {SPA_DIST}. Ejecute: cd frontend && npm ci && npm run build")
+        logger.error(
+            f"No existe el build del frontend en {SPA_DIST}. Ejecute: cd frontend && npm ci && npm run build"
+        )
         return HTMLResponse(
             "<h1>Frontend no disponible</h1><p>El build del frontend React no existe en el servidor "
             "(frontend/dist). Ejecute <code>cd frontend &amp;&amp; npm ci &amp;&amp; npm run build</code>.</p>",

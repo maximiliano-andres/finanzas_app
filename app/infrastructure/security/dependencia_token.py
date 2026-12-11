@@ -9,9 +9,10 @@ from app.domain.models.tabla_usuarios import Usuarios
 
 bearer_scheme = HTTPBearer()  # Extrae del header Authorization: Bearer <token>
 
+
 async def obtener_usuario_token_valido(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
-    session: AsyncSession = Depends(get_db)
+    session: AsyncSession = Depends(get_db),
 ):
     token = credentials.credentials
 
@@ -25,6 +26,8 @@ async def obtener_usuario_token_valido(
     usuario = await session.scalar(query)
 
     if not usuario:
-        raise HTTPException(status_code=401, detail="Usuario no encontrado o deshabilitado")
+        raise HTTPException(
+            status_code=401, detail="Usuario no encontrado o deshabilitado"
+        )
 
     return usuario

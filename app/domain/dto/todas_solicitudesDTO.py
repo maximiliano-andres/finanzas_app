@@ -5,6 +5,7 @@ from pydantic import Field
 
 from enum import Enum
 
+
 class EstadoSolicitud(str, Enum):
     rechazado = "RECHAZADO"
     esperando = "ESPERANDO"
@@ -14,6 +15,7 @@ class EstadoSolicitud(str, Enum):
     aprobado_Finanzas = "APROBADO FINANZAS"
     recepcionado = "RECEPCIONADO"
     pagado = "PAGADO"
+
 
 class Meses_validos(str, Enum):
     enero = "ENERO"
@@ -29,28 +31,31 @@ class Meses_validos(str, Enum):
     noviembre = "NOVIEMBRE"
     diciembre = "DICIEMBRE"
 
+
 class Forma_Pago(str, Enum):
     deposito = "DEPOSITO"
     vale_vista = "VALE VISTA"
-    deposito_y_vale_vista = "DEPOSITO Y VALE VISTA" 
-    devolucion_vale_vista = "DEVOLUCION - VALE VISTA" 
+    deposito_y_vale_vista = "DEPOSITO Y VALE VISTA"
+    devolucion_vale_vista = "DEVOLUCION - VALE VISTA"
     devolucion_deposito = "DEVOLUCION - DEPOSITO"
-    
+
 
 # DTO para crear (input)
 class Todas_SolicitudesIn(BaseModel):
-    usuario_id: int | None = Field(None, description="ID del usuario que crea la solicitud")
+    usuario_id: int | None = Field(
+        None, description="ID del usuario que crea la solicitud"
+    )
     solicitante: str
     fecha_solicitud: date
     folio: str | list[str] | None = None
     empresa: str
-    obra: str # Nuevo campo
+    obra: str  # Nuevo campo
     proceso: str
     monto: float = Field(ge=0, description="El monto debe ser mayor o igual a 0")
     estado: EstadoSolicitud = EstadoSolicitud.pendiente
     reviso: str
     mes_de_proceso: Meses_validos
-    anio: int = Field(gt=2020, description="El año debe ser mayor a 2020") 
+    anio: int = Field(gt=2020, description="El año debe ser mayor a 2020")
     cuenta_contable: str
     auxiliar: str
     fecha_de_pago: date
@@ -65,22 +70,22 @@ class Todas_SolicitudesIn(BaseModel):
     monto_por_folio_uno: float | None = Field(None, ge=0)
     pdf_folio_uno: str | None = None
     forma_pago_folio_uno: Forma_Pago | None = None
-    
+
     folio_dos: str | None = None
     monto_por_folio_dos: float | None = Field(None, ge=0)
     pdf_folio_dos: str | None = None
     forma_pago_folio_dos: Forma_Pago | None = None
-    
+
     folio_tres: str | None = None
     monto_por_folio_tres: float | None = Field(None, ge=0)
     pdf_folio_tres: str | None = None
     forma_pago_folio_tres: Forma_Pago | None = None
-    
+
     folio_cuatro: str | None = None
     monto_por_folio_cuatro: float | None = Field(None, ge=0)
     pdf_folio_cuatro: str | None = None
     forma_pago_folio_cuatro: Forma_Pago | None = None
-    
+
     folio_cinco: str | None = None
     monto_por_folio_cinco: float | None = Field(None, ge=0)
     pdf_folio_cinco: str | None = None
@@ -88,13 +93,16 @@ class Todas_SolicitudesIn(BaseModel):
     pdf_firmado: str | None = None
     pdf_registro_autorizacion: str | None = None
 
+
 # DTO para actualizar (patch/put)
 class Todas_SolicitudesUpdate(BaseModel):
-    usuario_id: int | None = Field(None, description="ID del usuario dueño de la solicitud")
+    usuario_id: int | None = Field(
+        None, description="ID del usuario dueño de la solicitud"
+    )
     solicitante: str | None = None
     fecha_solicitud: date | None = None
     empresa: str | None = None
-    obra: str | None = None # Nuevo campo
+    obra: str | None = None  # Nuevo campo
     proceso: str | None = None
     monto: float | None = None
     estado: EstadoSolicitud | None = None
@@ -115,22 +123,22 @@ class Todas_SolicitudesUpdate(BaseModel):
     monto_por_folio_uno: float | None = None
     pdf_folio_uno: str | None = None
     forma_pago_folio_uno: Forma_Pago | None = None
-    
+
     folio_dos: str | None = None
     monto_por_folio_dos: float | None = None
     pdf_folio_dos: str | None = None
     forma_pago_folio_dos: Forma_Pago | None = None
-    
+
     folio_tres: str | None = None
     monto_por_folio_tres: float | None = None
     pdf_folio_tres: str | None = None
     forma_pago_folio_tres: Forma_Pago | None = None
-    
+
     folio_cuatro: str | None = None
     monto_por_folio_cuatro: float | None = None
     pdf_folio_cuatro: str | None = None
     forma_pago_folio_cuatro: Forma_Pago | None = None
-    
+
     folio_cinco: str | None = None
     monto_por_folio_cinco: float | None = None
     pdf_folio_cinco: str | None = None
@@ -138,6 +146,7 @@ class Todas_SolicitudesUpdate(BaseModel):
 
     pdf_firmado: str | None = None
     pdf_registro_autorizacion: str | None = None
+
 
 # DTO para devolver datos (output)
 class Todas_SolicitudesOut(BaseModel):
@@ -150,7 +159,7 @@ class Todas_SolicitudesOut(BaseModel):
     fecha_solicitud: date
     folio: str | list[str] | None = None
     empresa: str
-    obra: str | None = None # Nuevo campo (opcional para legado)
+    obra: str | None = None  # Nuevo campo (opcional para legado)
     proceso: str
     monto: float
     estado: EstadoSolicitud
@@ -172,22 +181,22 @@ class Todas_SolicitudesOut(BaseModel):
     monto_por_folio_uno: float | None = None
     pdf_folio_uno: str | None = None
     forma_pago_folio_uno: Forma_Pago | None = None
-    
+
     folio_dos: str | None = None
     monto_por_folio_dos: float | None = None
     pdf_folio_dos: str | None = None
     forma_pago_folio_dos: Forma_Pago | None = None
-    
+
     folio_tres: str | None = None
     monto_por_folio_tres: float | None = None
     pdf_folio_tres: str | None = None
     forma_pago_folio_tres: Forma_Pago | None = None
-    
+
     folio_cuatro: str | None = None
     monto_por_folio_cuatro: float | None = None
     pdf_folio_cuatro: str | None = None
     forma_pago_folio_cuatro: Forma_Pago | None = None
-    
+
     folio_cinco: str | None = None
     monto_por_folio_cinco: float | None = None
     pdf_folio_cinco: str | None = None

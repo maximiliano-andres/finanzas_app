@@ -2,6 +2,7 @@
 Utilidad de paginación para consultas SQLAlchemy AsyncSession.
 Permite aplicar paginación de forma eficiente y consistente en todos los endpoints.
 """
+
 from sqlalchemy import Select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Tuple, Any
@@ -34,11 +35,11 @@ async def paginate_query(
     limit: int | None = None,
     offset: int | None = None,
     default_limit: int = 50,
-    max_limit: int = 200
+    max_limit: int = 200,
 ) -> Tuple[List[Any], int]:
     """
     Aplica paginación a una query SQLAlchemy de forma eficiente.
-    
+
     Args:
         query: Query SQLAlchemy Select
         session: AsyncSession de SQLAlchemy
@@ -46,10 +47,10 @@ async def paginate_query(
         offset: Cantidad de registros a saltar (opcional)
         default_limit: Límite por defecto cuando se especifica offset pero no limit
         max_limit: Límite máximo permitido
-    
+
     Returns:
         Tuple con (lista de resultados paginados, total de registros)
-    
+
     Comportamiento:
         - Si limit y offset son None: retorna TODOS los registros (sin paginación, comportamiento actual)
         - Si se especifica limit o offset: aplica paginación con el límite especificado
@@ -58,7 +59,11 @@ async def paginate_query(
     # AUDITORÍA H-13: LIMIT/OFFSET negativos llegaban a PostgreSQL y producían un 500 genérico.
     if (limit is not None and limit < 0) or (offset is not None and offset < 0):
         from fastapi import HTTPException
-        raise HTTPException(status_code=422, detail="Los parámetros limit y offset deben ser mayores o iguales a 0")
+
+        raise HTTPException(
+            status_code=422,
+            detail="Los parámetros limit y offset deben ser mayores o iguales a 0",
+        )
 
     # Comportamiento sin paginación: retorna TODOS los registros (contrato que usa el frontend, que no pagina).
     # AUDITORÍA H-04: antes se aplicaba max_limit (200/500) en silencio y sin ORDER BY, por lo que con más
@@ -72,8 +77,10 @@ async def paginate_query(
         result = await session.execute(ordered.limit(tope + 1))
         records = list(result.unique().scalars().all())
         if len(records) > tope:
-            logger.warning(f"Listado sin paginación supera el tope de {tope} registros; se truncó. "
-                           "Use limit/offset o aumente LISTADO_MAX_REGISTROS.")
+            logger.warning(
+                f"Listado sin paginación supera el tope de {tope} registros; se truncó. "
+                "Use limit/offset o aumente LISTADO_MAX_REGISTROS."
+            )
             records = records[:tope]
         return records, len(records)
 
@@ -81,22 +88,22 @@ async def paginate_query(
     # Si solo se especifica offset, usar limite por defecto
     if limit is None:
         limit = default_limit
-    
+
     # Validar límite máximo
     if limit > max_limit:
         limit = max_limit
-    
+
     # Obtener el total de registros (para información del cliente)
     count_query = query.with_only_columns(func.count()).order_by(None)
     count_result = await session.execute(count_query)
     total_count = count_result.scalar() or 0
-    
+
     # Aplicar limit y offset
     offset = offset if offset is not None else 0
     paginated_query = query.limit(limit).offset(offset)
-    
+
     # Ejecutar query paginada
     result = await session.execute(paginated_query)
     records = list(result.unique().scalars().all())
-    
+
     return records, total_count

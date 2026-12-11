@@ -24,10 +24,15 @@ async def crear_proceso_auxiliar_service(
 
     # 3. Verificar auxiliar existente
     result_aux = await session.execute(
-        select(ProcesosAuxiliares.id).where(ProcesosAuxiliares.auxiliar == data.auxiliar)
+        select(ProcesosAuxiliares.id).where(
+            ProcesosAuxiliares.auxiliar == data.auxiliar
+        )
     )
     if result_aux.scalar_one_or_none():
-        return None, f"Ya existe un proceso auxiliar con el código auxiliar {data.auxiliar}"
+        return (
+            None,
+            f"Ya existe un proceso auxiliar con el código auxiliar {data.auxiliar}",
+        )
 
     # Inserción estilo Core con RETURNING
     stmt = (

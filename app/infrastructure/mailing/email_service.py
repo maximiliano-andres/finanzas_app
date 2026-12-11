@@ -172,7 +172,11 @@ def generate_temp_password_email_template(
     Se usa tanto al crear un usuario nuevo como al restablecer su contraseña.
     motivo: 'creación' | 'restablecimiento'
     """
-    accion = "Tu cuenta ha sido creada" if motivo == "creación" else "Tu contraseña ha sido restablecida"
+    accion = (
+        "Tu cuenta ha sido creada"
+        if motivo == "creación"
+        else "Tu contraseña ha sido restablecida"
+    )
     return f"""
     <html>
         <head>
@@ -220,4 +224,3 @@ def generate_temp_password_email_template(
         </body>
     </html>
     """
-

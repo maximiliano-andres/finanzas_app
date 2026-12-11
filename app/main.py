@@ -18,22 +18,42 @@ from app.infrastructure.db.db_seed import seed_data, desactivar_credenciales_de_
 from app.infrastructure.security.redis_service import init_redis, close_redis
 
 # IMPORTACIÓN OBLIGATORIA PARA REGISTRAR MODELOS
-from app.domain.models import tabla_empresas, tabla_procesos, tabla_roles, tabla_usuarios, tabla_procesos_auxiliares, tabla_usuarios_obras, tabla_todas_solicitudes, tabla_recepcionados, tabla_historico, tabla_dispositivos_confianza
+from app.domain.models import (
+    tabla_empresas,
+    tabla_procesos,
+    tabla_roles,
+    tabla_usuarios,
+    tabla_procesos_auxiliares,
+    tabla_usuarios_obras,
+    tabla_todas_solicitudes,
+    tabla_recepcionados,
+    tabla_historico,
+    tabla_dispositivos_confianza,
+)
 
-from app.infrastructure.middleware.middelware_base_headers import SecurityHeadersMiddleware
+from app.infrastructure.middleware.middelware_base_headers import (
+    SecurityHeadersMiddleware,
+)
 from app.infrastructure.middleware.cors import CustomCORSMiddleware
+
 # IMPORTAR EL ROUTER
 from app.interfaces.api.routers.dashboard_routes import router as dashboard_router
 from app.interfaces.api.routers.usuario_routes import router as usuario_router
 from app.interfaces.api.routers.procesos_routes import router as procesos_router
-from app.interfaces.api.routers.procesos_auxiliare_routes import router as procesos_auxiliare_router
+from app.interfaces.api.routers.procesos_auxiliare_routes import (
+    router as procesos_auxiliare_router,
+)
 from app.interfaces.api.routers.empresa_routes import router as empresa_router
 from app.interfaces.api.routers.roles_routes import router as rol_router
-from app.interfaces.api.routers.todas_solicitudes_routes import router as todas_solicitudes_router
+from app.interfaces.api.routers.todas_solicitudes_routes import (
+    router as todas_solicitudes_router,
+)
 from app.interfaces.api.routers.recepcionado_routes import router as recepcionado_router
 from app.interfaces.api.routers.historico_routes import router as historico_router
 from app.interfaces.api.routers.pdf_firmado_routes import router as pdf_firmado_router
-from app.interfaces.api.routers.pdf_registro_autorizacion_routes import router as pdf_registro_autorizacion_router
+from app.interfaces.api.routers.pdf_registro_autorizacion_routes import (
+    router as pdf_registro_autorizacion_router,
+)
 from app.interfaces.api.routers.mfa_routes import router as mfa_router
 from app.interfaces.api.routers.password_routes import router as password_router
 from app.interfaces.api.routers.pdf_download_routes import router as pdf_download_router
@@ -49,16 +69,18 @@ async def lifespan(app: FastAPI):
     logger.info("=" * 50)
     logger.info("Aplicación iniciando".center(50))
     logger.info("=" * 50)
-    await init_db()    # Crea tablas
+    await init_db()  # Crea tablas
     await seed_data()  # Inserta datos iniciales
-    await desactivar_credenciales_de_prueba()  # Auditoría H-32: neutraliza cuentas de prueba con clave publicada
-    await init_redis() # Inicia Redis
+    await (
+        desactivar_credenciales_de_prueba()
+    )  # Auditoría H-32: neutraliza cuentas de prueba con clave publicada
+    await init_redis()  # Inicia Redis
     logger.info("=" * 50)
     logger.info("Aplicación iniciada exitosamente".center(50))
     logger.info("=" * 50)
-    
+
     yield
-    
+
     # Shutdown
     logger.info("=" * 50)
     logger.info("Iniciando cierre de aplicación".center(50))
@@ -68,6 +90,7 @@ async def lifespan(app: FastAPI):
     logger.info("=" * 50)
     logger.info("Aplicación cerrada correctamente".center(50))
     logger.info("=" * 50)
+
 
 # Configuración de la aplicación
 app = FastAPI(
@@ -79,16 +102,13 @@ app = FastAPI(
     version="1.0.0",
     # authors="Maximiliano", # Moved to contact info if needed, invalid in init
     # email="max@gmail.com",
-    contact={
-        "name": "Maximiliano",
-        "email": "max@gmail.com"
-    },
+    contact={"name": "Maximiliano", "email": "max@gmail.com"},
     license_info={
         "name": "Push HR",
     },
     raise_server_exceptions=False,
     root_path="",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 
@@ -105,9 +125,9 @@ BASE_DIR = Path(__file__).parent
 TEMPLATES_DIR = BASE_DIR / "interfaces" / "api" / "templates"
 STATIC_DIR = BASE_DIR.parent / "public"
 
-#logger.info(f"Directorio Base: {BASE_DIR}")
-#logger.info(f"Directorio de Templates: {TEMPLATES_DIR}")
-#logger.info(f"Directorio Estático: {STATIC_DIR}") 
+# logger.info(f"Directorio Base: {BASE_DIR}")
+# logger.info(f"Directorio de Templates: {TEMPLATES_DIR}")
+# logger.info(f"Directorio Estático: {STATIC_DIR}")
 
 # Inicializar templates
 templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
@@ -151,7 +171,6 @@ app.include_router(mfa_router)
 app.include_router(password_router)
 app.include_router(pdf_download_router)
 app.include_router(spa_router)  # Frontend React (SPA) + GET /session
-
 
 
 # El control de inicio y apagado ya se realiza mediante contextlib lifespan.

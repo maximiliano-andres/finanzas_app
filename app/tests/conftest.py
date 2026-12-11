@@ -4,12 +4,14 @@ from fastapi.testclient import TestClient
 
 # Mock missing dependencies
 import sys
+
 sys.modules["argon2"] = MagicMock()
 sys.modules["argon2.exceptions"] = MagicMock()
 sys.modules["uvloop"] = MagicMock()
 
 # Add app directory to sys.path
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from app.main import app
@@ -24,8 +26,9 @@ MOCK_USER = {
     "rol_nombre": "Administrador",
     "primer_nombre": "Test",
     "primer_apellido": "User",
-    "rut": "12345678-9"
+    "rut": "12345678-9",
 }
+
 
 @pytest.fixture
 def mock_db():
@@ -39,9 +42,11 @@ def mock_db():
     session.add = AsyncMock()
     return session
 
+
 @pytest.fixture
 def mock_current_user():
     return MOCK_USER
+
 
 @pytest.fixture(autouse=True)
 def mock_app_lifespan(monkeypatch):
@@ -51,14 +56,15 @@ def mock_app_lifespan(monkeypatch):
     monkeypatch.setattr("app.main.desactivar_credenciales_de_prueba", AsyncMock())
     monkeypatch.setattr("app.main.close_db", AsyncMock())
 
+
 @pytest.fixture
 def client(mock_db, mock_current_user):
     # Dependency overrides
     app.dependency_overrides[get_db] = lambda: mock_db
     app.dependency_overrides[get_current_user] = lambda: mock_current_user
-    
+
     with TestClient(app) as c:
         yield c
-    
+
     # Clean up overrides
     app.dependency_overrides.clear()

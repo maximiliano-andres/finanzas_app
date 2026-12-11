@@ -43,27 +43,35 @@ async def crear_usuario_service(data: UsuariosIn, session: AsyncSession):
 
     # Inserción estilo Core con RETURNING
     # must_change_password=True: fuerza al usuario a cambiar la clave en su primer acceso
-    stmt = insert(Usuarios).values(
-        cargo=data.cargo,
-        nombre_1=data.nombre_1,
-        nombres_2=data.nombres_2,
-        apellido_1=data.apellido_1,
-        apellido_2=data.apellido_2,
-        email=data.email,
-        hashed_password=hashed_password,
-        rol_id=data.rol_id,
-        rut=data.rut,
-        must_change_password=True,  # <-- SEGURIDAD: obliga cambio en primer ingreso
-    ).returning(Usuarios)
+    stmt = (
+        insert(Usuarios)
+        .values(
+            cargo=data.cargo,
+            nombre_1=data.nombre_1,
+            nombres_2=data.nombres_2,
+            apellido_1=data.apellido_1,
+            apellido_2=data.apellido_2,
+            email=data.email,
+            hashed_password=hashed_password,
+            rol_id=data.rol_id,
+            rut=data.rut,
+            must_change_password=True,  # <-- SEGURIDAD: obliga cambio en primer ingreso
+        )
+        .returning(Usuarios)
+    )
 
     result = await session.execute(stmt)
     await session.flush()
     usuario_creado = result.scalar_one()
 
     # Si hay obras asociadas, se insertan en la tabla intermedia
-    if hasattr(data, 'obras_ids') and data.obras_ids:
+    if hasattr(data, "obras_ids") and data.obras_ids:
         from app.domain.models.tabla_usuarios_obras import UsuariosObras
-        obras_values = [{"usuario_id": usuario_creado.id, "obra_id": obra_id} for obra_id in data.obras_ids]
+
+        obras_values = [
+            {"usuario_id": usuario_creado.id, "obra_id": obra_id}
+            for obra_id in data.obras_ids
+        ]
         await session.execute(insert(UsuariosObras).values(obras_values))
 
     await session.commit()

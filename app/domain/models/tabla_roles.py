@@ -1,6 +1,7 @@
 from sqlalchemy import Column, BigInteger, String
 from app.infrastructure.db.database import Base
 
+
 class Roles(Base):
     __tablename__ = "roles"
 
